@@ -12,7 +12,7 @@ PART = "assembly";
 // Options:
 //   "assembly"          - Full assembled preview (color-coded)
 //   "housing_and_stand" - Main C-stand + drum housing + asymmetric funnel
-//   "pocket_drum"       - R28 flared V-scoop drum + agitator lobe + SG90 horn slot
+//   "pocket_drum"       - R28 flared V-scoop drum + agitation flutes + SG90 horn slot
 //   "gravity_flap"      - Rigid PLA gravity-returned anti-jam flap (NO spring!)
 //   "faceplate_sg90"    - Swappable rear faceplate for SG90 micro servo
 //   "faceplate_nema17"  - Swappable rear faceplate for future NEMA 17 upgrade
@@ -23,42 +23,48 @@ $fn = 64;
 // --- USER-EDITABLE MEASUREMENTS (mm) ---
 red_cap_od        = 69.0;  // Outer diameter of Nescafé 7 oz red plastic cap (measure!)
 red_cap_hole_id   = 52.0;  // Hole you cut into the center of the red cap
-bowl_clearance_h  = 72.0;  // Vertical clearance under drop chute for your soaking bowl
+bowl_clearance_h  = 72.0;  // Usable clearance above base plate for your soaking bowl
 bowl_clearance_w  = 112.0; // Inner width between stand legs for your bowl
 
-// --- CORE MECHANISM DIMENSIONS (Tuned for SG90 Torque & Whole Almonds) ---
+// --- CORE MECHANISM DIMENSIONS (Cross-checked for SG90 Torque & Zero Collision) ---
+base_thick        = 6.0;
 drum_r            = 28.0;  // Compact radius keeps SG90 torque load low
 drum_len          = 44.0;  // ~1.8x almond length so nuts don't wedge crosswise
-drum_radial_gap   = 1.6;   // Generous clearance for PLA + almond chaff
+drum_radial_gap   = 1.6;   // Guaranteed 360-deg radial clearance for PLA + chaff
 hub_standoff      = 1.5;   // Raised end hubs prevent dust binding flat faces
 housing_wall      = 4.5;
-housing_inner_r   = drum_r + drum_radial_gap;
-housing_outer_r   = housing_inner_r + housing_wall;
-housing_len       = drum_len + 2 * hub_standoff + 1.0; // Total cavity length
+housing_inner_r   = drum_r + drum_radial_gap;       // 29.6 mm
+housing_outer_r   = housing_inner_r + housing_wall; // 34.1 mm
+housing_len       = drum_len + 2 * hub_standoff + 1.0; // 48.0 mm cavity length
 
-drum_center_z     = bowl_clearance_h + 18 + housing_outer_r; // Height of drum axis above table
+// Exact drum center height so drop chute clears base_thick + bowl_clearance_h
+chute_drop        = 16.0;
+drum_center_z     = base_thick + bowl_clearance_h + chute_drop + housing_outer_r;
 throat_offset_x   = -5.0;  // Asymmetric throat offset to break almond bridges
+
+// Top cap collar dimensions (generous wall outside M3 bolts)
+cap_bolt_r        = red_cap_od/2 + 3.2;
+cap_collar_r      = red_cap_od/2 + 7.2;
 
 // Swappable 4-bolt rear faceplate square
 fp_bolt_span      = 54.0;  // M3 bolt spacing (54x54 mm)
 fp_size           = 66.0;
-fp_thick          = 4.5;
+fp_thick          = 4.0;
 
-// Gravity flap pivot location (upper-right closing edge)
-flap_piv_x        = housing_inner_r - 1.5;
-flap_piv_z        = drum_center_z + housing_inner_r - 2.0;
+// Gravity flap pivot location (upper-right closing edge, clears R28 drum cleanly)
+flap_piv_x        = housing_inner_r - 1.0;          // 28.6 mm
+flap_piv_z        = drum_center_z + housing_inner_r + 1.5; // +31.1 mm above drum center
 
 // ============================================================================
 // PART DISPATCHER
 // ============================================================================
 if (PART == "assembly") {
     color("SlateGray", 0.55) housing_and_stand();
-    color("Orange")          translate([0, 0, drum_center_z]) rotate([0, 0, 0]) pocket_drum_in_place();
+    color("Orange")          translate([0, 0, drum_center_z]) pocket_drum_in_place();
     color("Teal")            gravity_flap_in_place();
     color("DodgerBlue")      faceplate_sg90_in_place();
     color("Crimson", 0.85)   red_cap_ring_in_place();
 } else if (PART == "housing_and_stand") {
-    // Print lying flat on its back or upright (minimal/no supports)
     housing_and_stand();
 } else if (PART == "pocket_drum") {
     // Print upright on flat rear face — ZERO supports needed!
@@ -78,93 +84,97 @@ if (PART == "assembly") {
 }
 
 // ============================================================================
-// 1. POCKET DRUM (Flared V-Scoop + R5 Bullnose + Agitator Lobe + SG90 Horn)
+// 1. POCKET DRUM (Flared V-Scoop + Recessed Agitation Flutes + SG90 Horn)
+//    Max outer radius is strictly <= drum_r (28.0mm) -> 1.6mm 360-deg clearance!
 // ============================================================================
 module pocket_drum_2d() {
     difference() {
-        union() {
-            circle(r = drum_r);
-            // Smooth rounded bridge-breaker agitator lobe on bottom (-Y in 2D)
-            // Sweeps into lower throat during rotation to collapse almond arches
-            translate([0, -drum_r + 1.5])
-                scale([1.4, 0.9])
-                circle(r = 5.5);
-        }
+        circle(r = drum_r);
+
         // Flared V-Scoop pocket (+Y in 2D = UP when at 0 deg)
-        // Drafted >22 deg walls + rounded U-floor so almonds never wedge!
-        offset(r = 4.0) offset(r = -4.0) // R4 smooth floor
+        // Drafted >22 deg walls + R4 smooth U-floor so almonds never wedge
+        offset(r = 4.0) offset(r = -4.0)
         polygon(points = [
             [-11, drum_r - 22],
             [ 11, drum_r - 22],
             [ 21, drum_r + 6],
             [-21, drum_r + 6]
         ]);
+
+        // 3 shallow recessed agitation flutes on the solid back (-Y)
+        // Grips & rolls almonds in throat without exceeding drum_r!
+        for (a = [-28, 0, 28]) {
+            rotate([0, 0, a])
+                translate([0, -drum_r - 0.5])
+                circle(r = 2.6);
+        }
     }
 }
 
 module pocket_drum_print() {
-    // Oriented with rear motor face at Z=0 for clean support-free upright printing
+    // Oriented with rear motor hub at Z=0 for clean support-free upright printing.
+    // Rear hub extends 2.5mm extra into the open rear bore so SG90 spline engages deeply (~4.5mm)!
+    rear_hub_h = hub_standoff + 2.5;
     difference() {
         union() {
-            // Rear dust-relief standoff hub
-            cylinder(h = hub_standoff, r = 11);
+            // Rear dust-relief & deep SG90 spline hub
+            cylinder(h = rear_hub_h, r = 11.5);
             // Main drum body
-            translate([0, 0, hub_standoff])
+            translate([0, 0, rear_hub_h])
                 linear_extrude(height = drum_len)
                 pocket_drum_2d();
             // Front dust-relief standoff hub + front journal shaft
-            translate([0, 0, hub_standoff + drum_len]) {
-                cylinder(h = hub_standoff, r = 11);
+            translate([0, 0, rear_hub_h + drum_len]) {
+                cylinder(h = hub_standoff, r = 11.0);
                 // Front support shaft (rides inside front housing bushing)
-                cylinder(h = hub_standoff + 10, r = 4.0);
+                cylinder(h = hub_standoff + 10.0, r = 4.0);
             }
         }
         // Rear SG90 single-arm white horn recess (press-fit + M2 screw)
-        // Standard SG90 horn hub ~7.4mm OD, arm ~16mm long x 4.2mm wide x 2.0mm deep
         translate([0, 0, -0.1]) {
-            cylinder(h = 4.2, r = 3.8);
+            cylinder(h = 4.5, r = 3.85);
             hull() {
-                cylinder(h = 2.4, r = 3.8);
-                translate([14.5, 0, 0]) cylinder(h = 2.4, r = 2.1);
+                cylinder(h = 2.5, r = 3.85);
+                translate([14.5, 0, 0]) cylinder(h = 2.5, r = 2.15);
             }
             // Center M2 clearance hole
             cylinder(h = 12, r = 1.4);
         }
-        // Optional D-shaft hole for future NEMA 17 coupler (5.2mm) deeper inside
-        translate([0, 0, 4.2])
+        // Deeper 5.4mm bore for future NEMA 17 shaft coupler
+        translate([0, 0, 4.5])
             cylinder(h = 14, r = 2.7);
     }
 }
 
 module pocket_drum_in_place() {
-    // Maps Z-axis of print to Y-axis (rear = -Y, front = +Y)
-    translate([0, -housing_len/2 + 0.5, 0])
+    // Aligns drum body centered at Y=0; rear hub reaches Y = -housing_len/2 - 2.0
+    translate([0, -drum_len/2 - (hub_standoff + 2.5), 0])
         rotate([-90, 0, 0])
         pocket_drum_print();
 }
 
 // ============================================================================
 // 2. GRAVITY-RETURNED RIGID PLA ANTI-JAM FLAP (No Spring, Zero PLA Creep!)
+//    Rests ~1.5mm above R28 drum; swings freely UP when hit by protruding almond.
 // ============================================================================
 module gravity_flap_print() {
-    // Rigid PLA paddle hanging on an M3 screw at origin; thickened tip gives gentle gravity return
-    flap_w = drum_len - 2.0; // Fits freely inside housing with 1mm side clearance
+    flap_w = drum_len - 2.4; // 1.2mm side clearance on each side inside housing
     difference() {
         linear_extrude(height = flap_w) {
             hull() {
-                circle(r = 4.2);              // Pivot boss
-                translate([-21, -7]) circle(r = 3.2); // Weighted rounded tip
+                circle(r = 4.0);                 // Pivot boss at (0,0)
+                translate([-17, -1.5]) circle(r = 2.6); // Gently angled paddle tip
             }
-            // Extra gravity mass on top-back of tip
-            translate([-19, -5]) circle(r = 4.0);
+            // Weighted top-back ridge for reliable gravity return
+            translate([-14, 1.2]) circle(r = 3.2);
         }
-        // Free-swinging M3 pivot hole (3.5mm so it pivots effortlessly!)
-        translate([0, 0, -1]) cylinder(h = flap_w + 2, r = 1.75);
+        // Free-swinging M3 pivot hole (3.6mm so it pivots effortlessly)
+        translate([0, 0, -1]) cylinder(h = flap_w + 2, r = 1.8);
     }
 }
 
 module gravity_flap_in_place() {
-    translate([flap_piv_x, -drum_len/2 + 1.0, flap_piv_z])
+    translate([flap_piv_x, -(drum_len - 2.4)/2, flap_piv_z])
         rotate([-90, 0, 0])
         gravity_flap_print();
 }
@@ -174,7 +184,7 @@ module gravity_flap_in_place() {
 // ============================================================================
 module housing_and_stand() {
     base_w = bowl_clearance_w + 36;
-    base_d = 115;
+    base_d = 116;
     leg_w  = 14;
     leg_d  = housing_len + 12;
 
@@ -182,12 +192,12 @@ module housing_and_stand() {
         union() {
             // Wide anti-tip base plate
             translate([-base_w/2, -base_d/2, 0])
-                cube([base_w, base_d, 6]);
+                cube([base_w, base_d, base_thick]);
 
-            // Twin sturdy side legs supporting the heavy inverted glass jar
+            // Twin sturdy side legs (flush with cross bridge top)
             for (sx = [-1, 1]) {
-                translate([sx * (bowl_clearance_w/2 + leg_w/2) - leg_w/2, -leg_d/2, 6])
-                    cube([leg_w, leg_d, drum_center_z + 10]);
+                translate([sx * (bowl_clearance_w/2 + leg_w/2) - leg_w/2, -leg_d/2, base_thick])
+                    cube([leg_w, leg_d, drum_center_z + 16 - base_thick]);
             }
 
             // Cross bridge tying legs to cylindrical drum housing
@@ -199,17 +209,17 @@ module housing_and_stand() {
                 rotate([-90, 0, 0])
                 cylinder(h = housing_len + 2*housing_wall, r = housing_outer_r);
 
-            // Rear Swappable 4-Bolt Faceplate Flange (at Y = -housing_len/2 - housing_wall)
+            // Rear Swappable 4-Bolt Faceplate Flange
             translate([-fp_size/2, -housing_len/2 - housing_wall, drum_center_z - fp_size/2])
                 cube([fp_size, housing_wall + 2, fp_size]);
 
             // Top Asymmetric Funnel & Mounting Collar for Reused Red Cap
             translate([throat_offset_x, 0, drum_center_z + housing_outer_r - 4])
-                cylinder(h = 24, r1 = 26, r2 = red_cap_od/2 + 5);
+                cylinder(h = 24, r1 = 26, r2 = cap_collar_r);
 
             // Bottom Drop Chute Funnel
-            translate([0, 0, drum_center_z - housing_outer_r - 16])
-                cylinder(h = 20, r1 = 20, r2 = 25);
+            translate([0, 0, drum_center_z - housing_outer_r - chute_drop])
+                cylinder(h = chute_drop + 4, r1 = 20, r2 = 25);
 
             // Pivot ears for Gravity Anti-Jam Flap
             translate([flap_piv_x, -housing_len/2 - housing_wall, flap_piv_z])
@@ -223,7 +233,7 @@ module housing_and_stand() {
             rotate([-90, 0, 0])
             cylinder(h = housing_len + housing_wall + 1, r = housing_inner_r);
 
-        // 2. Front shaft bushing hole (0.4mm clearance for smooth PLA spin)
+        // 2. Front shaft bushing hole (0.4mm radial clearance for smooth PLA spin)
         translate([0, housing_len/2 - 1, drum_center_z])
             rotate([-90, 0, 0])
             cylinder(h = housing_wall + 4, r = 4.4);
@@ -232,18 +242,18 @@ module housing_and_stand() {
         translate([throat_offset_x, 0, drum_center_z + housing_inner_r - 12])
             cylinder(h = 38, r1 = 21, r2 = red_cap_hole_id/2);
 
-        // 4. Relief pocket on upper-right closing edge so gravity flap swings upward freely!
-        translate([4, -drum_len/2, drum_center_z + housing_inner_r - 6])
+        // 4. Relief pocket on upper-right closing edge so gravity flap swings UP freely
+        translate([5, -drum_len/2, drum_center_z + housing_inner_r - 3])
             cube([housing_inner_r + 4, drum_len, 24]);
 
         // 5. Bottom drop chute opening
-        translate([0, 0, drum_center_z - housing_outer_r - 18])
-            cylinder(h = 28, r1 = 17, r2 = 22);
+        translate([0, 0, drum_center_z - housing_outer_r - chute_drop - 2])
+            cylinder(h = chute_drop + 12, r1 = 17, r2 = 22);
 
         // 6. Gravity flap M3 pivot screw hole
         translate([flap_piv_x, -housing_len/2 - housing_wall - 1, flap_piv_z])
             rotate([-90, 0, 0])
-            cylinder(h = housing_len + 2*housing_wall + 2, r = 1.6);
+            cylinder(h = housing_len + 2*housing_wall + 2, r = 1.65);
 
         // 7. Four M3 mounting holes for swappable rear motor faceplate
         for (sx = [-1, 1], sz = [-1, 1]) {
@@ -254,7 +264,7 @@ module housing_and_stand() {
 
         // 8. Four M3 holes on top collar to bolt red_cap_ring
         for (a = [45, 135, 225, 315]) {
-            translate([throat_offset_x + cos(a)*(red_cap_od/2 + 1.5), sin(a)*(red_cap_od/2 + 1.5), drum_center_z + housing_outer_r + 10])
+            translate([throat_offset_x + cos(a)*cap_bolt_r, sin(a)*cap_bolt_r, drum_center_z + housing_outer_r + 10])
                 cylinder(h = 14, r = 1.55);
         }
     }
@@ -264,20 +274,19 @@ module housing_and_stand() {
 // 4. SWAPPABLE REAR FACEPLATE A: SG90 MICRO SERVO (Starts for $0!)
 // ============================================================================
 module faceplate_sg90_print() {
-    // SG90 shaft is offset ~5.9mm from body center along its 22.8mm length
     sg90_w = 23.2;
     sg90_h = 12.8;
-    shaft_offset_x = 5.9;
+    shaft_offset_x = 5.9; // SG90 spline offset from body center
 
     difference() {
         union() {
             translate([-fp_size/2, -fp_size/2, 0])
                 cube([fp_size, fp_size, fp_thick]);
-            // Alignment boss that registers inside rear drum cavity
+            // Alignment ring that registers inside rear drum cavity
             translate([0, 0, fp_thick])
                 difference() {
-                    cylinder(h = 2.5, r = housing_inner_r - 0.35);
-                    cylinder(h = 3.0, r = housing_inner_r - 4.0);
+                    cylinder(h = 2.0, r = housing_inner_r - 0.35);
+                    cylinder(h = 2.5, r = housing_inner_r - 4.0);
                 }
         }
         // Rectangular cutout for SG90 body (centered so SG90 output shaft is at 0,0!)
@@ -314,8 +323,8 @@ module faceplate_nema17_print() {
                 cube([fp_size, fp_size, fp_thick]);
             translate([0, 0, fp_thick])
                 difference() {
-                    cylinder(h = 2.5, r = housing_inner_r - 0.35);
-                    cylinder(h = 3.0, r = housing_inner_r - 4.0);
+                    cylinder(h = 2.0, r = housing_inner_r - 0.35);
+                    cylinder(h = 2.5, r = housing_inner_r - 4.0);
                 }
         }
         // NEMA 17 Ø22.5mm center pilot hole
@@ -337,14 +346,13 @@ module faceplate_nema17_print() {
 // 6. RED CAP CLAMP RING (Holds your cut-open Nescafé 7 oz red cap)
 // ============================================================================
 module red_cap_ring_print() {
-    // Drop your cut-open red cap upside-down inside this ring and bolt to top collar
     difference() {
-        cylinder(h = 6, r = red_cap_od/2 + 5);
+        cylinder(h = 6, r = cap_collar_r);
         translate([0, 0, -1]) cylinder(h = 8, r = red_cap_hole_id/2);
         // Recessed shelf for the red cap rim
         translate([0, 0, 2.5]) cylinder(h = 4, r = red_cap_od/2 + 0.4);
         for (a = [45, 135, 225, 315]) {
-            translate([cos(a)*(red_cap_od/2 + 1.5), sin(a)*(red_cap_od/2 + 1.5), -1])
+            translate([cos(a)*cap_bolt_r, sin(a)*cap_bolt_r, -1])
                 cylinder(h = 8, r = 1.75);
         }
     }

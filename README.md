@@ -10,6 +10,14 @@ A modular, single-jar autonomous almond dispenser built around an inverted **NES
 nut_dispenser/
 ├── design/
 │   ├── nut_dispenser.scad               # Parametric OpenSCAD model (all 6 printable PLA parts)
+│   ├── export_stls.sh                   # Batch-export script for OpenSCAD CLI / Docker
+│   ├── stl/                             # Ready-to-slice manifold STL files (verified watertight)
+│   │   ├── housing_and_stand.stl        # 148.0 x 116.0 x 182.2 mm
+│   │   ├── pocket_drum.stl              #  56.0 x  50.2 x  59.5 mm
+│   │   ├── gravity_flap.stl             #  23.6 x   8.5 x  41.6 mm
+│   │   ├── faceplate_sg90.stl           #  66.0 x  66.0 x   6.0 mm
+│   │   ├── faceplate_nema17.stl         #  66.0 x  66.0 x   6.0 mm
+│   │   └── red_cap_ring.stl             #  83.4 x  83.4 x   6.0 mm
 │   ├── 4_design_options_3d.html         # Interactive 3D viewer comparing 4 dispenser concepts
 │   └── anti_jam_pocket_drum_3d.html     # Interactive 3D cross-section of the anti-jam drum
 ├── firmware/
