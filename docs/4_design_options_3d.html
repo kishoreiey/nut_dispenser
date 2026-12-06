@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inverted Nescafé Jar Nut Dispenser — 4 Interactive 3D Designs</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    canvas { touch-action: none; }
+    .tab-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-btn[data-active="false"] {
+      background-color: var(--card);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .tab-btn[data-active="false"]:hover {
+      background-color: var(--accent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-[var(--foreground)]">
+          Inverted Nescafé 7 oz Jar — Motorized Nut Dispenser (3D Concepts)
+        </h1>
+        <p class="text-sm text-[var(--muted-foreground)] mt-0.5">
+          Drag to orbit in 3D · Scroll to zoom · Toggle X-Ray cutaway or trigger a live dispense cycle
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+          Jar: ~189 mm H × ~65 mm neck
+        </span>
+        <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+          Almonds: ~24 × 14 × 8 mm
+        </span>
+      </div>
+    </div>
+
+    <!-- Design Option Tabs -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="tabs">
+      <button class="tab-btn text-left p-3 rounded-xl border transition-colors cursor-pointer" data-id="0" data-active="true">
+        <div class="text-xs opacity-80 font-medium">Option 1 · Recommended</div>
+        <div class="text-sm font-semibold mt-0.5">Rotary Pocket Drum</div>
+        <div class="text-xs opacity-75 mt-0.5">Gumball / cereal style</div>
+      </button>
+      <button class="tab-btn text-left p-3 rounded-xl border transition-colors cursor-pointer" data-id="1" data-active="false">
+        <div class="text-xs opacity-80 font-medium">Option 2 · Anti-Bridge</div>
+        <div class="text-sm font-semibold mt-0.5">Horizontal Auger Screw</div>
+        <div class="text-xs opacity-75 mt-0.5">Pet-feeder style helix</div>
+      </button>
+      <button class="tab-btn text-left p-3 rounded-xl border transition-colors cursor-pointer" data-id="2" data-active="false">
+        <div class="text-xs opacity-80 font-medium">Option 3 · Best Seal</div>
+        <div class="text-sm font-semibold mt-0.5">Rotary Pocket Disc</div>
+        <div class="text-xs opacity-75 mt-0.5">Compact metering plate</div>
+      </button>
+      <button class="tab-btn text-left p-3 rounded-xl border transition-colors cursor-pointer" data-id="3" data-active="false">
+        <div class="text-xs opacity-80 font-medium">Option 4 · Simplest</div>
+        <div class="text-sm font-semibold mt-0.5">Dual-Gate Airlock</div>
+        <div class="text-xs opacity-75 mt-0.5">Curved servo trapdoors</div>
+      </button>
+    </div>
+
+    <!-- Main Content: 3D Viewport + Side Spec Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- 3D Canvas Card -->
+      <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)]">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnDispense" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+              ▶ Simulate Dispense
+            </button>
+            <button id="btnCutaway" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer">
+              X-Ray Cutaway: ON
+            </button>
+            <button id="btnLabels" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer">
+              Labels: ON
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="viewIso" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Iso</button>
+            <button id="viewFront" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Front</button>
+            <button id="viewSide" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Side</button>
+            <button id="btnAutoRot" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Spin: OFF</button>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="relative w-full" style="height: 470px;">
+          <canvas id="viewport" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <div id="statusBadge" class="absolute bottom-3 left-3 px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)]/90 text-[var(--foreground)] pointer-events-none">
+            Ready · Bowl count: <span id="bowlCount" class="font-semibold">0</span> almonds
+          </div>
+          <button id="btnResetBowl" class="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)]/90 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            Empty Bowl
+          </button>
+        </div>
+
+        <!-- Manual Knob Control Bar -->
+        <div class="px-4 py-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center gap-3">
+          <label for="knobSlider" class="text-xs font-medium text-[var(--foreground)] whitespace-nowrap">
+            Manual Knob / Actuator Position:
+          </label>
+          <input id="knobSlider" type="range" min="0" max="360" value="0" class="w-full accent-[var(--primary)] cursor-pointer" />
+          <span id="knobAngleLabel" class="text-xs font-mono text-[var(--muted-foreground)] w-12 text-right">0°</span>
+        </div>
+      </div>
+
+      <!-- Engineering Details Panel -->
+      <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div>
+            <span id="specTag" class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+              Recommended
+            </span>
+            <h2 id="specTitle" class="text-lg font-semibold mt-1.5 text-[var(--foreground)]"></h2>
+            <p id="specSummary" class="text-xs leading-relaxed text-[var(--muted-foreground)] mt-1"></p>
+          </div>
+
+          <!-- Ratings -->
+          <div class="grid grid-cols-2 gap-2 pt-1" id="specMetrics"></div>
+
+          <!-- How it works -->
+          <div class="pt-2 border-t border-[var(--border)]">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">How It Works</h3>
+            <p id="specMechanism" class="text-xs leading-relaxed text-[var(--foreground)] mt-1"></p>
+          </div>
+
+          <!-- Hardware & Knob -->
+          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Actuator &amp; Knob</h3>
+            <p id="specActuator" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+          </div>
+
+          <!-- Anti-Jamming & Sealing -->
+          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Almond Jamming &amp; Moisture</h3>
+            <p id="specJam" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+          </div>
+        </div>
+
+        <!-- Pros / Cons -->
+        <div class="pt-3 border-t border-[var(--border)] grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">Pros</div>
+            <ul id="specPros" class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4"></ul>
+          </div>
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">Trade-offs</div>
+            <ul id="specCons" class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DESIGN METADATA
+    // =========================================================================
+    const DESIGNS = [
+      {
+        id: 0,
+        tag: "Option 1 · Best Overall",
+        title: "Horizontal Rotary Pocket Drum",
+        summary: "A horizontal cylinder with a sculpted scoop cavity rotates beneath the inverted jar neck—just like a gumball or countertop cereal dispenser.",
+        metrics: [
+          { label: "Jam Resistance", value: "High (with TPU lip)" },
+          { label: "Moisture Seal", value: "Very Good" },
+          { label: "Portion Repeatability", value: "±2 almonds" },
+          { label: "DIY Complexity", value: "Medium" }
+        ],
+        mechanism: "At 0°, the pocket faces up under the cut-open red Nescafé cap and fills with ~8–12 almonds. Turning the front knob (or rear stepper motor) 180° carries the batch down and dumps it cleanly into the soaking bowl.",
+        actuator: "NEMA 17 stepper (with A4988/TMC2209) or high-torque continuous/180° servo (MG996R) on the rear shaft, coupled directly to a front manual-turn knob.",
+        jam: "Add a soft silicone/TPU wiper strip at the upper housing lip so almonds deflect instead of shearing. ESP32 firmware can do a ±15° wiggle if a stall occurs.",
+        pros: [
+          "True physical turn-knob feel",
+          "Seals jar when parked",
+          "Consistent batch dosing"
+        ],
+        cons: [
+          "Needs ~110 mm housing width",
+          "Flexible wiper strip recommended"
+        ],
+        labels: [
+          { text: "Inverted Nescafé 7 oz Jar", pos: [0, 215, 0] },
+          { text: "Reused Red Cap Adapter", pos: [0, 128, 35] },
+          { text: "Rotary Pocket Drum", pos: [0, 92, 0] },
+          { text: "Front Manual Knob", pos: [0, 92, 58] },
+          { text: "NEMA 17 / Servo (Rear)", pos: [0, 92, -64] },
+          { text: "ESP32 Control Box", pos: [-78, 22, 0] },
+          { text: "Soaking Bowl", pos: [0, 20, 42] }
+        ]
+      },
+      {
+        id: 1,
+        tag: "Option 2 · Best Anti-Bridging",
+        title: "Horizontal Auger / Archimedes Screw",
+        summary: "An inverted jar feeds a wide-pitch helical screw inside a horizontal tube—the same proven mechanism used in automated pet feeders.",
+        metrics: [
+          { label: "Jam Resistance", value: "Very High" },
+          { label: "Moisture Seal", value: "Good (w/ flap)" },
+          { label: "Portion Repeatability", value: "Variable (by turns)" },
+          { label: "DIY Complexity", value: "Medium-High" }
+        ],
+        mechanism: "Almonds drop from the jar neck onto a 38 mm pitch auger flight. Rotating the auger pushes nuts horizontally forward and drops them out the front spout into the bowl. More rotations = larger portion.",
+        actuator: "NEMA 17 stepper (high torque, exact turn count) or 12V DC gear motor + optical slot sensor. A front shaft extension can carry a manual knob, or use a rotary encoder knob on the ESP32.",
+        jam: "The rotating helical blade actively stirs the base of the jar neck, breaking almond arches/bridges. Keep 2–3 mm clearance between auger and tube to avoid crushing.",
+        pros: [
+          "Breaks almond bridging well",
+          "Any portion size via turn count",
+          "Proven pet-feeder architecture"
+        ],
+        cons: [
+          "3D-printing auger needs care",
+          "Spout flap needed to block steam"
+        ],
+        labels: [
+          { text: "Inverted Nescafé 7 oz Jar", pos: [-18, 215, 0] },
+          { text: "Reused Red Cap Adapter", pos: [-18, 128, 35] },
+          { text: "Wide-Pitch Auger Screw", pos: [8, 92, 0] },
+          { text: "Rear Stepper Motor", pos: [-76, 92, 0] },
+          { text: "Front Spout & Flap", pos: [56, 76, 0] },
+          { text: "Control Knob + ESP32", pos: [-78, 22, 32] },
+          { text: "Soaking Bowl", pos: [56, 20, 32] }
+        ]
+      },
+      {
+        id: 2,
+        tag: "Option 3 · Best Moisture Seal",
+        title: "Vertical-Axis Rotary Pocket Disc",
+        summary: "A thick horizontal turntable disc with offset circular pockets slides almonds from under the jar neck to an offset drop hole.",
+        metrics: [
+          { label: "Jam Resistance", value: "Medium-High" },
+          { label: "Moisture Seal", value: "Excellent" },
+          { label: "Portion Repeatability", value: "Very High (±1–2)" },
+          { label: "DIY Complexity", value: "Medium" }
+        ],
+        mechanism: "The jar sits offset to the left; the drop chute sits offset to the right. As the disc rotates 180°, a 36 mm pocket fills under the jar, slides between two flat sealing plates, and drops its load into the bowl.",
+        actuator: "Bottom-mounted stepper/gear motor on the center vertical shaft, plus a front/side knurled rim or rotary encoder knob to command doses on the ESP32.",
+        jam: "Mount a soft silicone brush wiper at the exit edge of the jar collar so protruding almonds gently tip back into the jar instead of wedging.",
+        pros: [
+          "Jar & bowl never open together",
+          "Low vertical stack height",
+          "Very repeatable fixed doses"
+        ],
+        cons: [
+          "Wider footprint (offset jar/chute)",
+          "Needs soft wiper to avoid shear"
+        ],
+        labels: [
+          { text: "Inverted Nescafé Jar (Offset)", pos: [-26, 215, 0] },
+          { text: "Reused Red Cap Adapter", pos: [-26, 126, 32] },
+          { text: "Rotary Pocket Disc", pos: [0, 96, 0] },
+          { text: "Offset Drop Chute", pos: [34, 72, 0] },
+          { text: "Center Shaft Motor", pos: [0, 62, 0] },
+          { text: "Front Dial Knob + ESP32", pos: [-72, 22, 32] },
+          { text: "Soaking Bowl", pos: [34, 20, 32] }
+        ]
+      },
+      {
+        id: 3,
+        tag: "Option 4 · Easiest Electronics",
+        title: "Dual-Gate Airlock Gravity Chute",
+        summary: "A vertical dosing chamber between two curved servo-driven trapdoors opens one gate at a time—no high-torque stepper needed.",
+        metrics: [
+          { label: "Jam Resistance", value: "Medium-High" },
+          { label: "Moisture Seal", value: "Good" },
+          { label: "Portion Repeatability", value: "Good (±2–3)" },
+          { label: "DIY Complexity", value: "Low (Beginner)" }
+        ],
+        mechanism: "Cycle: (1) Upper curved gate swings open so almonds fill the middle chamber while the lower gate stays shut. (2) Upper gate closes. (3) Lower gate swings open to drop the batch into the bowl.",
+        actuator: "Two standard MG996R hobby servos driven directly from ESP32/Arduino PWM pins (+5V 2A supply). A front rotary encoder knob sets the daily portion count and triggers manual dispense.",
+        jam: "Curved arc ('sector') gates sweep cleanly through nuts without a flat pinch point. A quick servo vibration pulse helps prevent almonds from bridging in the neck.",
+        pros: [
+          "Cheap, easy hobby servos",
+          "Minimal 3D-printed parts",
+          "Gravity-fed, low friction"
+        ],
+        cons: [
+          "Taller overall height",
+          "Electronic knob (not mechanical)"
+        ],
+        labels: [
+          { text: "Inverted Nescafé 7 oz Jar", pos: [0, 232, 0] },
+          { text: "Reused Red Cap Adapter", pos: [0, 146, 34] },
+          { text: "Upper Curved Gate (Servo 1)", pos: [26, 120, 0] },
+          { text: "Dosing Chamber", pos: [-32, 102, 0] },
+          { text: "Lower Curved Gate (Servo 2)", pos: [26, 84, 0] },
+          { text: "Encoder Knob + ESP32", pos: [-76, 22, 28] },
+          { text: "Soaking Bowl", pos: [0, 20, 42] }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // LIGHTWEIGHT 3D SOFTWARE RENDERER (ZERO EXTERNAL DEPENDENCIES)
+    // =========================================================================
+    const canvas = document.getElementById("viewport");
+    const ctx = canvas.getContext("2d");
+
+    let currentDesign = 0;
+    let rotY = -0.55;
+    let rotX = 0.28;
+    let zoom = 1.05;
+    let cutaway = true;
+    let showLabels = true;
+    let autoRotate = false;
+
+    // Mechanism state
+    let knobAngleDeg = 0;       // 0..360 controlled by slider or animation
+    let dispensing = false;
+    let dispenseT = 0;          // 0..1 animation progress
+    let bowlAlmonds = [];
+    let fallingAlmonds = [];
+
+    // Seeded pseudo-random for stable almond positions inside jar
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    const jarAlmondSeeds = [];
+    (function initJarAlmonds() {
+      const rand = mulberry32(42);
+      for (let i = 0; i < 42; i++) {
+        const y = 140 + rand() * 125;
+        const maxR = (y > 165 && y < 240) ? 26 : 22;
+        const r = Math.sqrt(rand()) * maxR;
+        const a = rand() * Math.PI * 2;
+        jarAlmondSeeds.push({
+          x: Math.cos(a) * r,
+          y,
+          z: Math.sin(a) * r,
+          rx: 8 + rand() * 2,
+          ry: 4.5 + rand() * 1.2,
+          rz: 5.5 + rand() * 1.2
+        });
+      }
+    })();
+
+    // Vector helpers
+    function rotatePoint(p, rx, ry) {
+      // Rotate around Y then X
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = p[0] * cy - p[2] * sy;
+      const z1 = p[0] * sy + p[2] * cy;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y2 = p[1] * cx - z1 * sx;
+      const z2 = p[1] * sx + z1 * cx;
+      return [x1, y2, z2];
+    }
+
+    function sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+    function cross(a, b) {
+      return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    }
+    function norm(v) {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0]/l, v[1]/l, v[2]/l];
+    }
+    function dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+
+    function shadeHex(hex, factor) {
+      const r = parseInt(hex.slice(1,3), 16);
+      const g = parseInt(hex.slice(3,5), 16);
+      const b = parseInt(hex.slice(5,7), 16);
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      return `rgb(${clamp(r*factor)},${clamp(g*factor)},${clamp(b*factor)})`;
+    }
+
+    // Scene face accumulator
+    let faces = [];
+
+    function pushQuad(v0, v1, v2, v3, color, alpha = 1.0, doubleSided = false, stroke = null) {
+      faces.push({ verts: [v0, v1, v2, v3], color, alpha, doubleSided, stroke });
+    }
+    function pushTri(v0, v1, v2, color, alpha = 1.0, doubleSided = false, stroke = null) {
+      faces.push({ verts: [v0, v1, v2], color, alpha, doubleSided, stroke });
+    }
+
+    function addBox(cx, cy, cz, sx, sy, sz, color, alpha = 1.0, stroke = null) {
+      const hx = sx/2, hy = sy/2, hz = sz/2;
+      const v = [
+        [cx-hx, cy-hy, cz+hz], [cx+hx, cy-hy, cz+hz], [cx+hx, cy+hy, cz+hz], [cx-hx, cy+hy, cz+hz], // front +z
+        [cx-hx, cy-hy, cz-hz], [cx+hx, cy-hy, cz-hz], [cx+hx, cy+hy, cz-hz], [cx-hx, cy+hy, cz-hz]  // back -z
+      ];
+      const ds = alpha < 0.99;
+      pushQuad(v[0], v[1], v[2], v[3], color, alpha, ds, stroke); // front
+      pushQuad(v[5], v[4], v[7], v[6], color, alpha, ds, stroke); // back
+      pushQuad(v[4], v[0], v[3], v[7], color, alpha, ds, stroke); // left
+      pushQuad(v[1], v[5], v[6], v[2], color, alpha, ds, stroke); // right
+      pushQuad(v[3], v[2], v[6], v[7], color, alpha, ds, stroke); // top
+      pushQuad(v[4], v[5], v[1], v[0], color, alpha, ds, stroke); // bottom
+    }
+
+    function addCylinder(cx, cy, cz, rTop, rBot, h, segs, axis, color, alpha = 1.0, capped = true, rotOff = 0, stroke = null) {
+      const hh = h / 2;
+      const topRing = [], botRing = [];
+      for (let i = 0; i < segs; i++) {
+        const a = rotOff + (i / segs) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        if (axis === 'y') {
+          topRing.push([cx + ca*rTop, cy + hh, cz + sa*rTop]);
+          botRing.push([cx + ca*rBot, cy - hh, cz + sa*rBot]);
+        } else if (axis === 'z') {
+          topRing.push([cx + ca*rTop, cy + sa*rTop, cz + hh]);
+          botRing.push([cx + ca*rBot, cy + sa*rBot, cz - hh]);
+        } else { // x
+          topRing.push([cx + hh, cy + ca*rTop, cz + sa*rTop]);
+          botRing.push([cx - hh, cy + ca*rBot, cz + sa*rBot]);
+        }
+      }
+      const ds = alpha < 0.99 || !capped;
+      for (let i = 0; i < segs; i++) {
+        const n = (i + 1) % segs;
+        if (axis === 'y') {
+          pushQuad(botRing[i], botRing[n], topRing[n], topRing[i], color, alpha, ds, stroke);
+        } else {
+          pushQuad(botRing[n], botRing[i], topRing[i], topRing[n], color, alpha, ds, stroke);
+        }
+      }
+      if (capped) {
+        const cTop = axis==='y' ? [cx, cy+hh, cz] : axis==='z' ? [cx, cy, cz+hh] : [cx+hh, cy, cz];
+        const cBot = axis==='y' ? [cx, cy-hh, cz] : axis==='z' ? [cx, cy, cz-hh] : [cx-hh, cy, cz];
+        for (let i = 0; i < segs; i++) {
+          const n = (i + 1) % segs;
+          if (axis === 'y') {
+            pushTri(cTop, topRing[n], topRing[i], color, alpha, ds);
+            pushTri(cBot, botRing[i], botRing[n], color, alpha, ds);
+          } else {
+            pushTri(cTop, topRing[i], topRing[n], color, alpha, ds);
+            pushTri(cBot, botRing[n], botRing[i], color, alpha, ds);
+          }
+        }
+      }
+    }
+
+    function addAlmond(cx, cy, cz, rx = 7.5, ry = 4.2, rz = 5.2, color = "#b6733b") {
+      // Crisp 8-face diamond/ellipsoid almond
+      const pTop = [cx, cy + ry, cz];
+      const pBot = [cx, cy - ry, cz];
+      const ring = [
+        [cx + rx, cy, cz],
+        [cx, cy, cz + rz],
+        [cx - rx, cy, cz],
+        [cx, cy, cz - rz]
+      ];
+      for (let i = 0; i < 4; i++) {
+        const n = (i + 1) % 4;
+        pushTri(pTop, ring[n], ring[i], color, 1.0, false);
+        pushTri(pBot, ring[i], ring[n], color, 1.0, false);
+      }
+    }
+
+    // =========================================================================
+    // COMMON SUB-ASSEMBLIES (JAR, CAP, BOWL, ESP32, STAND)
+    // =========================================================================
+    function addInvertedNescafeJar(jx, baseY, jz) {
+      // Red ribbed original Nescafé cap (reused as threaded collar!)
+      addCylinder(jx, baseY + 9, jz, 33, 33, 18, 20, 'y', "#c81e1e", 1.0, false);
+      // Cap flange ring
+      addCylinder(jx, baseY + 1, jz, 37, 37, 4, 20, 'y', "#991b1b", 1.0, true);
+
+      // Almonds inside the inverted jar
+      for (const a of jarAlmondSeeds) {
+        addAlmond(jx + a.x, baseY + (a.y - 122), jz + a.z, a.rx * 0.72, a.ry * 0.75, a.rz * 0.72, "#a96631");
+      }
+
+      // Contoured glass jar segments (translucent)
+      const glassColor = "#bae6fd";
+      const glassAlpha = 0.24;
+      const stroke = "rgba(125,211,252,0.35)";
+      // Neck
+      addCylinder(jx, baseY + 26, jz, 31, 29, 16, 18, 'y', glassColor, glassAlpha, false, 0, stroke);
+      // Shoulder flare
+      addCylinder(jx, baseY + 46, jz, 42, 31, 24, 18, 'y', glassColor, glassAlpha, false, 0, stroke);
+      // Lower body
+      addCylinder(jx, baseY + 78, jz, 40, 42, 40, 18, 'y', glassColor, glassAlpha, false, 0, stroke);
+      // Contoured grip waist (signature Nescafé Clasico indent)
+      addCylinder(jx, baseY + 114, jz, 43, 40, 32, 18, 'y', glassColor, glassAlpha, false, 0, stroke);
+      // Upper body (actually the jar bottom, now at the top!)
+      addCylinder(jx, baseY + 150, jz, 42, 43, 40, 18, 'y', glassColor, glassAlpha, false, 0, stroke);
+      // Flat glass base (top of inverted jar)
+      addCylinder(jx, baseY + 173, jz, 39, 42, 6, 18, 'y', glassColor, 0.34, true, 0, stroke);
+    }
+
+    function addSoakingBowl(bx, bz) {
+      // Ceramic bowl sitting on base (Y = 6..38)
+      addCylinder(bx, 22, bz, 40, 26, 30, 20, 'y', "#e2e8f0", 0.85, false, 0, "rgba(100,116,139,0.25)");
+      addCylinder(bx, 8, bz, 26, 25, 4, 20, 'y', "#cbd5e1", 1.0, true);
+      // Subtle soaking water surface inside bowl
+      addCylinder(bx, 18, bz, 32, 32, 1, 18, 'y', "#38bdf8", 0.35, true);
+
+      // Dispensed almonds resting in bowl
+      for (const a of bowlAlmonds) {
+        addAlmond(bx + a.x, 14 + a.y, bz + a.z, 6.2, 3.4, 4.2, "#9a5422");
+      }
+    }
+
+    function addESP32Box(ex, ez) {
+      // Enclosure box
+      addBox(ex, 18, ez, 44, 24, 52, "#1e293b", 1.0);
+      // Blue ESP32 PCB peek / status LED
+      addBox(ex + 22.5, 22, ez + 12, 2, 5, 10, "#38bdf8", 1.0);
+      addBox(ex + 22.5, 22, ez - 6, 2, 4, 4, "#22c55e", 1.0);
+    }
+
+    function addBasePlate(w = 180, d = 120) {
+      addBox(0, 3, 0, w, 6, d, "#475569", 1.0);
+    }
+
+    // =========================================================================
+    // BUILD SPECIFIC DESIGN GEOMETRIES
+    // =========================================================================
+    function buildOption1(angleRad) {
+      // OPTION 1: HORIZONTAL ROTARY POCKET DRUM
+      addBasePlate(185, 125);
+      // Twin sturdy side pillars supporting the jar collar & drum housing
+      addBox(-52, 52, 0, 12, 92, 44, "#64748b", 1.0);
+      addBox(52, 52, 0, 12, 92, 44, "#64748b", 1.0);
+      // Top mounting collar bridge
+      addBox(0, 121, 0, 116, 10, 74, "#64748b", cutaway ? 0.35 : 0.95);
+
+      // Outer cylindrical housing around drum (translucent in cutaway)
+      const hAlpha = cutaway ? 0.22 : 0.92;
+      addCylinder(0, 92, 0, 36, 36, 62, 20, 'z', "#94a3b8", hAlpha, false, 0, "rgba(148,163,184,0.35)");
+      // Lower funnel chute
+      addCylinder(0, 56, 0, 22, 16, 16, 16, 'y', "#64748b", cutaway ? 0.35 : 0.92, false);
+
+      // Internal Rotary Pocket Drum (rotates around Z axis!)
+      // Built as a solid drum with a visible deep dark scoop pocket + flexible teal TPU wiper fins
+      const drumR = 30;
+      addCylinder(0, 92, 0, drumR, drumR, 52, 18, 'z', "#f59e0b", 1.0, true, angleRad);
+      // Pocket indicator block (carved scoop visual on the rotating perimeter)
+      const px = Math.sin(angleRad) * 20;
+      const py = 92 + Math.cos(angleRad) * 20;
+      addBox(px, py, 0, 18, 16, 40, "#451a03", 1.0);
+      // Almonds riding inside the pocket during rotation!
+      if (angleRad > 0.15 && angleRad < 2.95) {
+        addAlmond(px - 3, py, -8, 6, 3.5, 4.5, "#b6733b");
+        addAlmond(px + 4, py, 6, 6, 3.5, 4.5, "#b6733b");
+      }
+      // Flexible teal silicone/TPU wiper lip on upper housing edge
+      addBox(-24, 114, 0, 14, 5, 46, "#14b8a6", 0.95);
+
+      // Drive shaft (Z axis)
+      addCylinder(0, 92, 0, 5, 5, 116, 12, 'z', "#cbd5e1", 1.0, true, angleRad);
+
+      // Front Manual Knob (rotates with shaft!)
+      addCylinder(0, 92, 52, 18, 19, 14, 16, 'z', "#2563eb", 1.0, true, angleRad);
+      // Pointer bar on knob so rotation is unmistakable
+      const kx = Math.sin(angleRad) * 11;
+      const ky = 92 + Math.cos(angleRad) * 11;
+      addBox(kx, ky, 60, 5, 12, 4, "#f8fafc", 1.0);
+
+      // Rear NEMA 17 Stepper Motor
+      addBox(0, 92, -62, 42, 42, 34, "#334155", 1.0);
+      addBox(0, 92, -44, 44, 44, 4, "#94a3b8", 1.0);
+
+      // Inverted Nescafé jar on top
+      addInvertedNescafeJar(0, 126, 0);
+      // Soaking bowl below
+      addSoakingBowl(0, 0);
+      // ESP32 box on left
+      addESP32Box(-72, 0);
+    }
+
+    function buildOption2(angleRad) {
+      // OPTION 2: HORIZONTAL AUGER / ARCHIMEDES SCREW
+      addBasePlate(205, 120);
+      // Support pillar under jar & auger tube
+      addBox(-18, 42, -26, 70, 74, 12, "#64748b", 1.0);
+      addBox(-52, 46, 0, 14, 80, 48, "#64748b", 1.0);
+      // Top collar plate under jar
+      addBox(-18, 120, 0, 76, 8, 72, "#64748b", cutaway ? 0.35 : 0.95);
+
+      // Horizontal Auger Tube (X axis)
+      const tAlpha = cutaway ? 0.22 : 0.92;
+      addCylinder(8, 92, 0, 26, 26, 114, 18, 'x', "#94a3b8", tAlpha, false, 0, "rgba(148,163,184,0.35)");
+      // Front drop spout
+      addCylinder(56, 72, 0, 20, 17, 26, 16, 'y', "#64748b", cutaway ? 0.38 : 0.95, false);
+      // Gravity moisture flap at spout exit
+      const flapLift = dispensing ? 0.45 : 0;
+      addBox(56 + flapLift*10, 58 + flapLift*6, 0, 32, 3, 30, "#14b8a6", 0.9);
+
+      // Auger Central Core Shaft (X axis)
+      addCylinder(4, 92, 0, 6, 6, 128, 12, 'x', "#cbd5e1", 1.0, true, angleRad);
+
+      // True 3D Helical Auger Flights!
+      const steps = 36;
+      const startX = -42, endX = 52;
+      const turns = 2.6;
+      const rIn = 6, rOut = 23;
+      for (let i = 0; i < steps; i++) {
+        const t0 = i / steps;
+        const t1 = (i + 1) / steps;
+        const x0 = startX + t0 * (endX - startX);
+        const x1 = startX + t1 * (endX - startX);
+        const a0 = t0 * turns * Math.PI * 2 + angleRad * 2;
+        const a1 = t1 * turns * Math.PI * 2 + angleRad * 2;
+
+        const p0In  = [x0, 92 + Math.cos(a0)*rIn,  Math.sin(a0)*rIn];
+        const p0Out = [x0, 92 + Math.cos(a0)*rOut, Math.sin(a0)*rOut];
+        const p1In  = [x1, 92 + Math.cos(a1)*rIn,  Math.sin(a1)*rIn];
+        const p1Out = [x1, 92 + Math.cos(a1)*rOut, Math.sin(a1)*rOut];
+        pushQuad(p0In, p0Out, p1Out, p1In, "#f59e0b", 1.0, true);
+      }
+
+      // Almonds riding along the auger flight
+      for (let k = 0; k < 3; k++) {
+        const shift = ((angleRad / (Math.PI * 2)) + k * 0.33) % 1;
+        const ax = -22 + shift * 68;
+        addAlmond(ax, 81, 4, 6.2, 3.6, 4.4, "#b6733b");
+      }
+
+      // Rear NEMA 17 Stepper Motor (Left side, X = -72)
+      addBox(-74, 92, 0, 34, 42, 42, "#334155", 1.0);
+      addBox(-56, 92, 0, 4, 44, 44, "#94a3b8", 1.0);
+
+      // Inverted Nescafé jar positioned over auger inlet (left-center)
+      addInvertedNescafeJar(-18, 124, 0);
+      // Soaking bowl directly under front spout
+      addSoakingBowl(56, 0);
+      // ESP32 box + Rotary Encoder Knob on front-left
+      addESP32Box(-72, 26);
+      addCylinder(-72, 22, 56, 12, 13, 10, 16, 'z', "#2563eb", 1.0, true, angleRad);
+    }
+
+    function buildOption3(angleRad) {
+      // OPTION 3: VERTICAL-AXIS ROTARY POCKET DISC
+      addBasePlate(195, 130);
+      // Sturdy rear column supporting the sandwich housing
+      addBox(-24, 48, -42, 110, 86, 14, "#64748b", 1.0);
+      addBox(-66, 48, 0, 14, 86, 76, "#64748b", 1.0);
+
+      // Top & Bottom flat sealing plates (sandwiching the rotary disc)
+      const pAlpha = cutaway ? 0.24 : 0.92;
+      addCylinder(4, 112, 0, 66, 66, 6, 24, 'y', "#94a3b8", pAlpha, true, 0, "rgba(148,163,184,0.35)");
+      addCylinder(4, 82, 0, 66, 66, 6, 24, 'y', "#94a3b8", pAlpha, true, 0, "rgba(148,163,184,0.35)");
+
+      // Rotating thick metering disc (Y axis rotation)
+      addCylinder(4, 97, 0, 60, 60, 22, 24, 'y', "#f59e0b", 0.92, true, angleRad);
+
+      // Two opposite pocket cavities on the disc (r = 32 from disc center)
+      for (let i = 0; i < 2; i++) {
+        const a = angleRad + i * Math.PI;
+        const px = 4 + Math.cos(a) * 32;
+        const pz = Math.sin(a) * 32;
+        addCylinder(px, 97, pz, 17, 17, 23, 14, 'y', "#451a03", 1.0, true);
+        // Almonds inside pocket
+        if (i === 0) {
+          addAlmond(px - 3, 97, pz + 2, 6, 3.5, 4.4, "#b6733b");
+          addAlmond(px + 4, 98, pz - 3, 6, 3.5, 4.4, "#b6733b");
+        }
+      }
+
+      // Soft teal wiper brush near jar outlet
+      addBox(-2, 111, 0, 10, 6, 34, "#14b8a6", 0.95);
+
+      // Center vertical motor & shaft beneath disc
+      addCylinder(4, 72, 0, 5, 5, 30, 12, 'y', "#cbd5e1", 1.0, true);
+      addBox(4, 52, 0, 34, 28, 34, "#334155", 1.0);
+
+      // Offset Drop Chute on right side (X = 36)
+      addCylinder(36, 68, 0, 19, 16, 22, 16, 'y', "#64748b", cutaway ? 0.4 : 0.95, false);
+
+      // Inverted Nescafé jar offset on left side (X = -28)
+      addInvertedNescafeJar(-28, 116, 0);
+      // Soaking bowl under right drop chute
+      addSoakingBowl(36, 0);
+      // ESP32 + Front Control Knob
+      addESP32Box(-68, 34);
+      addCylinder(-68, 22, 64, 12, 13, 10, 16, 'z', "#2563eb", 1.0, true, angleRad);
+    }
+
+    function buildOption4(angleRad) {
+      // OPTION 4: DUAL-GATE AIRLOCK GRAVITY CHUTE
+      addBasePlate(185, 125);
+      // Twin tall side columns
+      addBox(-48, 72, 0, 12, 134, 40, "#64748b", 1.0);
+      addBox(48, 72, 0, 12, 134, 40, "#64748b", 1.0);
+      addBox(0, 140, 0, 108, 8, 68, "#64748b", cutaway ? 0.35 : 0.95);
+
+      // Vertical dosing chamber (translucent in cutaway)
+      const cAlpha = cutaway ? 0.22 : 0.9;
+      addCylinder(0, 106, 0, 26, 26, 62, 18, 'y', "#94a3b8", cAlpha, false, 0, "rgba(148,163,184,0.35)");
+      // Bottom drop funnel
+      addCylinder(0, 66, 0, 24, 16, 18, 16, 'y', "#64748b", cutaway ? 0.35 : 0.9, false);
+
+      // Compute upper & lower gate openings from angleRad (0..2PI cycle)
+      // 0..PI: upper gate opens to fill dosing chamber, lower closed
+      // PI..2PI: upper gate closed, lower gate opens to drop into bowl
+      const normA = ((angleRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const upperOpen = normA < Math.PI ? Math.sin(normA) : 0;
+      const lowerOpen = normA >= Math.PI ? Math.sin(normA - Math.PI) : 0;
+
+      // Upper Curved Gate (slides/pivots out to right when opening)
+      const uSlide = upperOpen * 32;
+      addBox(uSlide, 124, 0, 44, 6, 40, "#f59e0b", 1.0);
+      addBox(uSlide - 20, 124, 0, 6, 6, 40, "#14b8a6", 1.0); // soft silicone leading edge
+      // Servo 1 (Upper)
+      addBox(34, 126, 22, 26, 18, 16, "#2563eb", 1.0);
+
+      // Almonds sitting inside the dosing chamber waiting for lower gate
+      if (lowerOpen < 0.35) {
+        addAlmond(-6, 98, 4, 6.2, 3.6, 4.4, "#b6733b");
+        addAlmond(7, 96, -3, 6.2, 3.6, 4.4, "#b6733b");
+        addAlmond(0, 105, -2, 6.2, 3.6, 4.4, "#b6733b");
+      }
+
+      // Lower Curved Gate (pivots/slides out to right when opening)
+      const lSlide = lowerOpen * 32;
+      addBox(lSlide, 86, 0, 44, 6, 40, "#ea580c", 1.0);
+      addBox(lSlide - 20, 86, 0, 6, 6, 40, "#14b8a6", 1.0);
+      // Servo 2 (Lower)
+      addBox(34, 88, 22, 26, 18, 16, "#2563eb", 1.0);
+
+      // Inverted Nescafé jar on top
+      addInvertedNescafeJar(0, 144, 0);
+      // Soaking bowl below
+      addSoakingBowl(0, 0);
+      // ESP32 + Encoder Knob
+      addESP32Box(-72, 12);
+      addCylinder(-72, 22, 42, 12, 13, 10, 16, 'z', "#2563eb", 1.0, true, angleRad);
+    }
+
+    // =========================================================================
+    // FALLING ALMOND PARTICLES
+    // =========================================================================
+    function spawnDispenseBatch() {
+      const dropX = currentDesign === 1 ? 56 : (currentDesign === 2 ? 36 : 0);
+      const startY = currentDesign === 3 ? 80 : 62;
+      for (let i = 0; i < 6; i++) {
+        fallingAlmonds.push({
+          x: dropX + (Math.random() - 0.5) * 14,
+          y: startY + i * 6,
+          z: (Math.random() - 0.5) * 14,
+          vy: -1.5 - Math.random() * 1.2,
+          targetX: (Math.random() - 0.5) * 34,
+          targetZ: (Math.random() - 0.5) * 34,
+          bowlCenterX: dropX
+        });
+      }
+    }
+
+    function updateParticles() {
+      for (let i = fallingAlmonds.length - 1; i >= 0; i--) {
+        const p = fallingAlmonds[i];
+        p.vy -= 0.28;
+        p.y += p.vy;
+        if (p.y <= 15) {
+          bowlAlmonds.push({
+            x: p.targetX,
+            y: Math.min(10, bowlAlmonds.length * 0.22),
+            z: p.targetZ
+          });
+          if (bowlAlmonds.length > 48) bowlAlmonds.shift();
+          fallingAlmonds.splice(i, 1);
+          document.getElementById("bowlCount").textContent = bowlAlmonds.length;
+        }
+      }
+    }
+
+    // =========================================================================
+    // RENDER LOOP
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const lightDir = norm([0.45, 0.78, 0.55]);
+
+    function render() {
+      const isLight = document.documentElement.classList.contains("light");
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+
+      // Clear background with subtle radial studio backdrop
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
+      if (isLight) {
+        grad.addColorStop(0, "#f8fafc");
+        grad.addColorStop(1, "#e2e8f0");
+      } else {
+        grad.addColorStop(0, "#1e293b");
+        grad.addColorStop(1, "#0f172a");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Update animation
+      if (autoRotate && !dragging) {
+        rotY += 0.008;
+      }
+      if (dispensing) {
+        dispenseT += 0.018;
+        knobAngleDeg = Math.min(360, dispenseT * 360);
+        document.getElementById("knobSlider").value = Math.round(knobAngleDeg);
+        document.getElementById("knobAngleLabel").textContent = `${Math.round(knobAngleDeg)}°`;
+        if (Math.abs(dispenseT - 0.55) < 0.019) {
+          spawnDispenseBatch();
+        }
+        if (dispenseT >= 1) {
+          dispensing = false;
+          dispenseT = 0;
+          knobAngleDeg = 0;
+          document.getElementById("knobSlider").value = 0;
+          document.getElementById("knobAngleLabel").textContent = "0°";
+        }
+      }
+      updateParticles();
+
+      // Build 3D faces for active design
+      faces = [];
+      const angleRad = (knobAngleDeg * Math.PI) / 180;
+      if (currentDesign === 0) buildOption1(angleRad);
+      else if (currentDesign === 1) buildOption2(angleRad);
+      else if (currentDesign === 2) buildOption3(angleRad);
+      else buildOption4(angleRad);
+
+      // Add falling almonds
+      for (const p of fallingAlmonds) {
+        addAlmond(p.x, p.y, p.z, 6.2, 3.6, 4.4, "#b6733b");
+      }
+
+      // Camera / projection parameters
+      const centerY = 128; // center of vertical assembly
+      const camDist = 660 / zoom;
+      const fov = Math.min(w, h) * 1.15;
+
+      function project(pt) {
+        const shifted = [pt[0], pt[1] - centerY, pt[2]];
+        const r = rotatePoint(shifted, rotX, rotY);
+        const z = r[2] + camDist;
+        const scale = fov / Math.max(40, z);
+        return {
+          x: w * 0.5 + r[0] * scale,
+          y: h * 0.54 - r[1] * scale,
+          z: r[2],
+          r
+        };
+      }
+
+      // Transform & shade faces
+      const projectedFaces = [];
+      for (const f of faces) {
+        const pts = f.verts.map(project);
+        // View-space normal for culling & lighting
+        const e1 = sub(pts[1].r, pts[0].r);
+        const e2 = sub(pts[2].r, pts[0].r);
+        const n = norm(cross(e1, e2));
+
+        // Camera looks along -Z in view space (closer = smaller z? Wait: z = r[2] + camDist)
+        // Wait: points with smaller r[2] are closer to camera! Let's check sign:
+        // In project(), r[2] + camDist is denominator, so smaller r[2] = larger scale = closer!
+        // Therefore camera is at (0,0,-camDist), looking toward +Z, so front faces have n[2] < 0.
+        if (!f.doubleSided && n[2] > 0.08) continue;
+
+        const nl = Math.abs(dot(n, lightDir));
+        const shade = 0.48 + 0.52 * nl;
+        let avgZ = 0;
+        for (const p of pts) avgZ += p.z;
+        avgZ /= pts.length;
+
+        projectedFaces.push({
+          pts,
+          avgZ,
+          fill: shadeHex(f.color, shade),
+          alpha: f.alpha,
+          stroke: f.stroke
+        });
+      }
+
+      // Painter's algorithm: farthest (largest avgZ) first
+      projectedFaces.sort((a, b) => b.avgZ - a.avgZ);
+
+      for (const pf of projectedFaces) {
+        ctx.save();
+        ctx.globalAlpha = pf.alpha;
+        ctx.beginPath();
+        ctx.moveTo(pf.pts[0].x, pf.pts[0].y);
+        for (let i = 1; i < pf.pts.length; i++) {
+          ctx.lineTo(pf.pts[i].x, pf.pts[i].y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = pf.fill;
+        ctx.fill();
+        if (pf.stroke) {
+          ctx.strokeStyle = pf.stroke;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw 3D-projected callout labels
+      if (showLabels) {
+        const d = DESIGNS[currentDesign];
+        ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+        for (const lbl of d.labels) {
+          const p = project(lbl.pos);
+          const side = p.x >= w * 0.5 ? 1 : -1;
+          const lx = Math.max(12, Math.min(w - 150, p.x + side * 46));
+          const ly = Math.max(22, Math.min(h - 46, p.y - 8));
+
+          // Leader line + dot
+          ctx.strokeStyle = isLight ? "rgba(15,23,42,0.55)" : "rgba(226,232,240,0.65)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(lx, ly);
+          ctx.stroke();
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          const tw = ctx.measureText(lbl.text).width;
+          const boxX = side > 0 ? lx : lx - tw - 12;
+          const boxY = ly - 10;
+
+          ctx.fillStyle = isLight ? "rgba(255,255,255,0.88)" : "rgba(15,23,42,0.85)";
+          ctx.strokeStyle = isLight ? "rgba(148,163,184,0.6)" : "rgba(71,85,105,0.8)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, tw + 12, 20, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isLight ? "#0f172a" : "#f8fafc";
+          ctx.fillText(lbl.text, boxX + 6, boxY + 14);
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    // =========================================================================
+    // UI BINDINGS
+    // =========================================================================
+    function selectDesign(id) {
+      currentDesign = id;
+      const d = DESIGNS[id];
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.dataset.active = (Number(btn.dataset.id) === id) ? "true" : "false";
+      });
+      document.getElementById("specTag").textContent = d.tag;
+      document.getElementById("specTitle").textContent = d.title;
+      document.getElementById("specSummary").textContent = d.summary;
+      document.getElementById("specMechanism").textContent = d.mechanism;
+      document.getElementById("specActuator").textContent = d.actuator;
+      document.getElementById("specJam").textContent = d.jam;
+
+      const metricsEl = document.getElementById("specMetrics");
+      metricsEl.innerHTML = d.metrics.map(m => `
+        <div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+          <div class="text-xs text-[var(--muted-foreground)]">${m.label}</div>
+          <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5">${m.value}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("specPros").innerHTML = d.pros.map(p => `<li>${p}</li>`).join("");
+      document.getElementById("specCons").innerHTML = d.cons.map(c => `<li>${c}</li>`).join("");
+
+      // Reset bowl on switch so user sees clean dispense
+      bowlAlmonds = [];
+      fallingAlmonds = [];
+      document.getElementById("bowlCount").textContent = "0";
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectDesign(Number(btn.dataset.id)));
+    });
+
+    document.getElementById("btnDispense").addEventListener("click", () => {
+      if (!dispensing) {
+        dispensing = true;
+        dispenseT = 0;
+      }
+    });
+
+    document.getElementById("btnCutaway").addEventListener("click", (e) => {
+      cutaway = !cutaway;
+      e.target.textContent = `X-Ray Cutaway: ${cutaway ? "ON" : "OFF"}`;
+    });
+
+    document.getElementById("btnLabels").addEventListener("click", (e) => {
+      showLabels = !showLabels;
+      e.target.textContent = `Labels: ${showLabels ? "ON" : "OFF"}`;
+    });
+
+    document.getElementById("btnAutoRot").addEventListener("click", (e) => {
+      autoRotate = !autoRotate;
+      e.target.textContent = `Spin: ${autoRotate ? "ON" : "OFF"}`;
+    });
+
+    document.getElementById("viewIso").addEventListener("click", () => { rotY = -0.55; rotX = 0.28; zoom = 1.05; });
+    document.getElementById("viewFront").addEventListener("click", () => { rotY = 0; rotX = 0.08; zoom = 1.05; });
+    document.getElementById("viewSide").addEventListener("click", () => { rotY = -1.57; rotX = 0.08; zoom = 1.05; });
+
+    document.getElementById("btnResetBowl").addEventListener("click", () => {
+      bowlAlmonds = [];
+      fallingAlmonds = [];
+      document.getElementById("bowlCount").textContent = "0";
+    });
+
+    document.getElementById("knobSlider").addEventListener("input", (e) => {
+      dispensing = false;
+      knobAngleDeg = Number(e.target.value);
+      document.getElementById("knobAngleLabel").textContent = `${knobAngleDeg}°`;
+    });
+
+    // Pointer orbit & zoom controls
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      rotY += dx * 0.008;
+      rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * 0.008));
+    });
+    canvas.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("pointercancel", () => { dragging = false; });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.65, Math.min(1.8, zoom - e.deltaY * 0.0008));
+    }, { passive: false });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    selectDesign(0);
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
