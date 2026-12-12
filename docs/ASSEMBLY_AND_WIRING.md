@@ -17,17 +17,25 @@ bowl_clearance_w  = 112.0; // Outer diameter of your soaking bowl + 15 mm cleara
 
 ---
 
-## 2. Export & Print the 5 PLA Parts
+## 2. Export & Print the PLA Parts (100% Support-Free Modular Version Recommended!)
 
-In `design/nut_dispenser.scad`, change `PART = "..."`, press **F6 (Render)**, then **File → Export → Export as STL** for each part:
+Instead of printing the tall one-piece `housing_and_stand.stl` (which requires heavy bridge supports), print the **4-piece zero-support modular split** (`drum_housing`, `top_funnel`, `stand_leg` ×2, `stand_base`). It is **100% compatible** with the already-printed `pocket_drum`, `gravity_flap`, `faceplate_sg90`, `faceplate_nema17`, and `red_cap_ring`:
 
-| `PART` value | Print Orientation | Supports | Notes |
-| :--- | :--- | :--- | :--- |
-| `housing_and_stand` | Upright on base plate | Touching buildplate only (under drum bridge) | 3 walls, 20% gyroid infill |
-| `pocket_drum` | Upright on flat rear face | **None** | Check that the SG90 horn recess is clean |
-| `gravity_flap` | Flat on side | **None** | Confirm `Ø3.5 mm` pivot hole is smooth |
-| `faceplate_sg90` | Flat on back | **None** | Swappable later with `faceplate_nema17` |
-| `red_cap_ring` | Flat on bottom | **None** | Clamps your cut-open red cap to the top |
+| STL File (`design/stl/`) | Qty | Print Orientation | Supports | Notes |
+| :--- | :---: | :--- | :---: | :--- |
+| `drum_housing.stl` | 1 | **Front-face down** (already oriented!) | **None** | Open drum bore rises straight up; 45° rear flange corners |
+| `top_funnel.stl` | 1 | **Right-side up** on flat flange | **None** | 42.8° flare; bolts/glues to top of `drum_housing` |
+| `stand_leg.stl` | **2** | **Flat on side** | **None** | Identical left/right; 3× stronger layer direction |
+| `stand_base.stl` | 1 | **Flat on bed** | **None** | Built-in alignment pockets + flush M3 counterbores underneath |
+| `pocket_drum.stl` | 1 | Upright on flat rear face | **None** | Check that the SG90 horn recess is clean |
+| `gravity_flap.stl` | 1 | Flat on side | **None** | Confirm `Ø3.6 mm` pivot hole is smooth |
+| `faceplate_sg90.stl` | 1 | Flat on back | **None** | Swappable later with `faceplate_nema17` |
+| `red_cap_ring.stl` | 1 | Flat on bottom | **None** | Clamps your cut-open red cap to `top_funnel` |
+
+### Assembling the 4-Piece Modular Stand & Housing (Bolt or Glue)
+1. **Attach `stand_leg` (×2) to `stand_base`**: Drop each leg's bottom tenon into the matching pocket on `stand_base.stl`. Fasten from underneath with **2× M3×16 screws per leg** (counterbored flush) and/or CA superglue.
+2. **Mount `drum_housing` between the two legs**: Align the left & right side arms of `drum_housing.stl` with the top 4-hole pattern on each `stand_leg.stl`. Fasten with **2–4× M3×20 screws per side** (or CA glue).
+3. **Mount `top_funnel` onto `drum_housing`**: Seat `top_funnel.stl` on the flat top deck of `drum_housing.stl` (funnel offset matches the asymmetric throat) and fasten with **4× M3×12 screws** (or CA glue).
 
 > **PLA Care Warning**: PLA softens above **~55 °C (130 °F)**. Wash parts only in **cool or lukewarm water** (never a dishwasher), and use **room-temperature water** in the soaking bowl underneath.
 

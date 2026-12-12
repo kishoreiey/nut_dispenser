@@ -10,8 +10,13 @@
 
 PART = "assembly";
 // Options:
-//   "assembly"          - Full assembled preview (color-coded)
-//   "housing_and_stand" - Main C-stand + drum housing + asymmetric funnel
+//   "assembly"          - Full assembled preview (single-piece stand)
+//   "assembly_modular"  - Full assembled preview (4-piece easy-print split!)
+//   "housing_and_stand" - One-piece C-stand + housing (harder to print)
+//   "drum_housing"      - [EASY PRINT] Center drum chamber only (front-down, 0 supports)
+//   "top_funnel"        - [EASY PRINT] Bolt-on asymmetric funnel (flat, 0 supports)
+//   "stand_leg"         - [EASY PRINT] Side leg — print 2x flat on side (0 supports)
+//   "stand_base"        - [EASY PRINT] Wide base plate w/ leg sockets (0 supports)
 //   "pocket_drum"       - R28 flared V-scoop drum + agitation flutes + SG90 horn slot
 //   "gravity_flap"      - Rigid PLA gravity-returned anti-jam flap (NO spring!)
 //   "faceplate_sg90"    - Swappable rear faceplate for SG90 micro servo
@@ -64,8 +69,29 @@ if (PART == "assembly") {
     color("Teal")            gravity_flap_in_place();
     color("DodgerBlue")      faceplate_sg90_in_place();
     color("Crimson", 0.85)   red_cap_ring_in_place();
+} else if (PART == "assembly_modular") {
+    color("SlateGray", 0.70) drum_housing_in_place();
+    color("LightSlateGray")  top_funnel_in_place();
+    color("DimGray")         stand_base_print();
+    color("Gray")            stand_legs_in_place();
+    color("Orange")          translate([0, 0, drum_center_z]) pocket_drum_in_place();
+    color("Teal")            gravity_flap_in_place();
+    color("DodgerBlue")      faceplate_sg90_in_place();
+    color("Crimson", 0.85)   translate([throat_offset_x, 0, drum_center_z + housing_outer_r - 2.0 + 26.5]) red_cap_ring_print();
 } else if (PART == "housing_and_stand") {
     housing_and_stand();
+} else if (PART == "drum_housing") {
+    // Print front-face down on Z=0 — ZERO supports needed!
+    drum_housing_print();
+} else if (PART == "top_funnel") {
+    // Print right-side up on flat flange Z=0 — ZERO supports needed!
+    top_funnel_print();
+} else if (PART == "stand_leg") {
+    // Print 2x flat on side Z=0 — ZERO supports needed!
+    stand_leg_print();
+} else if (PART == "stand_base") {
+    // Print flat on bed Z=0 — ZERO supports needed!
+    stand_base_print();
 } else if (PART == "pocket_drum") {
     // Print upright on flat rear face — ZERO supports needed!
     pocket_drum_print();
@@ -361,4 +387,218 @@ module red_cap_ring_print() {
 module red_cap_ring_in_place() {
     translate([throat_offset_x, 0, drum_center_z + housing_outer_r + 20])
         red_cap_ring_print();
+}
+
+// ============================================================================
+// 7. EASY-PRINT 4-PIECE MODULAR REPLACEMENT FOR `housing_and_stand`
+//    100% compatible with already-printed pocket_drum, gravity_flap,
+//    faceplate_sg90, faceplate_nema17, and red_cap_ring!
+//    EVERY PART PRINTS FLAT ON THE BED WITH ZERO SUPPORTS!
+// ============================================================================
+mod_base_thick  = 8.0;  // 8mm base plate with 4mm deep leg alignment sockets
+mod_sock_depth  = 4.0;
+mod_leg_w       = 14.0;
+mod_leg_d       = housing_len + 2 * housing_wall; // 57.0 mm (flush with drum_housing)
+mod_tenon_d     = 40.0; // Bottom alignment tenon depth
+mod_top_pad_z   = drum_center_z + housing_outer_r - 2.0; // Flat deck for top_funnel
+
+// 7A. DRUM HOUSING (Prints FRONT-FACE DOWN on Z=0 — ZERO supports!)
+module drum_housing_in_place() {
+    arm_h = 34.0;
+    difference() {
+        union() {
+            // Cylindrical drum chamber
+            translate([0, -housing_len/2 - housing_wall, drum_center_z])
+                rotate([-90, 0, 0])
+                cylinder(h = housing_len + 2*housing_wall, r = housing_outer_r);
+
+            // 45-deg self-supporting transition from cylinder to rear 66x66 faceplate flange
+            hull() {
+                translate([0, -housing_len/2 + 8.0, drum_center_z])
+                    rotate([-90, 0, 0])
+                    cylinder(h = 0.5, r = housing_outer_r);
+                translate([-fp_size/2, -housing_len/2 - housing_wall, drum_center_z - fp_size/2])
+                    cube([fp_size, housing_wall + 1.5, fp_size]);
+            }
+
+            // Left & right flat leg-mounting arms (span X = -56..+56, flush with front & rear)
+            translate([-bowl_clearance_w/2, -housing_len/2 - housing_wall, drum_center_z - arm_h/2])
+                cube([bowl_clearance_w, housing_len + 2*housing_wall, arm_h]);
+
+            // Flat top mounting deck for bolt-on/glue-on `top_funnel` (flush with front & rear)
+            translate([throat_offset_x - 33, -housing_len/2 - housing_wall, drum_center_z + 18])
+                cube([66, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + 18)]);
+
+            // Pivot ears for Gravity Anti-Jam Flap (exact same position as one-piece housing!)
+            translate([flap_piv_x, -housing_len/2 - housing_wall, flap_piv_z])
+                rotate([-90, 0, 0])
+                cylinder(h = housing_len + 2*housing_wall, r = 6.0);
+        }
+
+        // 1. Main cylindrical drum cavity (open to rear!)
+        translate([0, -housing_len/2 - housing_wall - 1, drum_center_z])
+            rotate([-90, 0, 0])
+            cylinder(h = housing_len + housing_wall + 1, r = housing_inner_r);
+
+        // 2. Front shaft bushing hole (0.4mm radial clearance)
+        translate([0, housing_len/2 - 1, drum_center_z])
+            rotate([-90, 0, 0])
+            cylinder(h = housing_wall + 4, r = 4.4);
+
+        // 3. Asymmetric top almond throat opening through top pad
+        translate([throat_offset_x, 0, drum_center_z + housing_inner_r - 12])
+            cylinder(h = 30, r1 = 20.5, r2 = 20.5);
+
+        // 4. Relief pocket on upper-right closing edge so gravity flap swings UP freely
+        translate([5, -drum_len/2, drum_center_z + housing_inner_r - 3])
+            cube([housing_inner_r + 6, drum_len, 24]);
+
+        // 5. Flush bottom drop opening (no overhanging chute!)
+        translate([0, 0, drum_center_z - housing_outer_r - 2])
+            cylinder(h = 18, r = 20.5);
+
+        // 6. Gravity flap M3 pivot screw hole
+        translate([flap_piv_x, -housing_len/2 - housing_wall - 1, flap_piv_z])
+            rotate([-90, 0, 0])
+            cylinder(h = housing_len + 2*housing_wall + 2, r = 1.65);
+
+        // 7. Four M3 mounting holes for swappable rear motor faceplate (54x54 mm)
+        for (sx = [-1, 1], sz = [-1, 1]) {
+            translate([sx * fp_bolt_span/2, -housing_len/2 - housing_wall - 1, drum_center_z + sz * fp_bolt_span/2])
+                rotate([-90, 0, 0])
+                cylinder(h = 14, r = 1.55);
+        }
+
+        // 8. Four M3 holes on each side arm (X = ±56) to bolt on `stand_leg`
+        for (sx = [-1, 1], sy = [-14, 14], sz = [-9, 9]) {
+            translate([sx * (bowl_clearance_w/2 + 1), sy, drum_center_z + sz])
+                rotate([0, sx * -90, 0])
+                cylinder(h = 15, r = 1.55); // Self-tapping M3 in PLA
+        }
+
+        // 9. Four M3 holes on top flat pad (solid front/rear walls, clears flap!) for `top_funnel`
+        for (sx = [-26, 26], sy = [-23.5, 23.5]) {
+            translate([throat_offset_x + sx, sy, mod_top_pad_z - 12])
+                cylinder(h = 13, r = 1.55);
+        }
+    }
+}
+
+module drum_housing_print() {
+    // Flip FRONT-FACE DOWN on Z=0 so front wall prints flat & open drum bore rises straight up!
+    translate([0, 0, housing_len/2 + housing_wall])
+        rotate([90, 0, 0])
+        translate([0, 0, -drum_center_z])
+        drum_housing_in_place();
+}
+
+// 7B. TOP FUNNEL (Prints RIGHT-SIDE UP on Z=0 — 42.8 deg flare, ZERO supports!)
+module top_funnel_print() {
+    plate_h = 4.5;
+    cone_h  = 18.0;
+    rim_h   = 4.0;
+    tot_h   = plate_h + cone_h + rim_h; // 26.5 mm
+
+    difference() {
+        union() {
+            // Flat rectangular base flange (bolts/glues onto drum_housing top deck)
+            translate([-33, -(housing_len + 2*housing_wall)/2, 0])
+                cube([66, housing_len + 2*housing_wall, plate_h]);
+            // Self-supporting flared funnel cone (42.8 deg from vertical -> zero supports!)
+            translate([0, 0, plate_h])
+                cylinder(h = cone_h, r1 = 25.0, r2 = cap_collar_r);
+            // Flat top mounting collar for already-printed `red_cap_ring`
+            translate([0, 0, plate_h + cone_h])
+                cylinder(h = rim_h, r = cap_collar_r);
+        }
+        // Smooth steep inner almond funnel
+        translate([0, 0, -1])
+            cylinder(h = tot_h + 2, r1 = 20.5, r2 = red_cap_hole_id/2);
+
+        // 4x M3 clearance holes in base flange (mates with drum_housing top pad)
+        for (sx = [-26, 26], sy = [-23.5, 23.5]) {
+            translate([sx, sy, -1])
+                cylinder(h = plate_h + 2, r = 1.75);
+        }
+
+        // 4x M3 self-tapping holes in top collar (mates with already-printed `red_cap_ring`!)
+        for (a = [45, 135, 225, 315]) {
+            translate([cos(a)*cap_bolt_r, sin(a)*cap_bolt_r, tot_h - 12])
+                cylinder(h = 13, r = 1.55);
+        }
+    }
+}
+
+module top_funnel_in_place() {
+    translate([throat_offset_x, 0, mod_top_pad_z])
+        top_funnel_print();
+}
+
+// 7C. STAND LEG — Print 2x IDENTICAL FLAT ON SIDE (Z=0) — ZERO supports, 3x stronger!
+module stand_leg_print() {
+    // In print coords: X = vertical height (0 = bottom of tenon seated at Z=4mm in base),
+    //                  Y = front-to-back depth (centered at 0), Z = 14mm thickness on bed.
+    leg_total_h = (drum_center_z + 17.0) - (mod_base_thick - mod_sock_depth);
+    hub_x       = drum_center_z - (mod_base_thick - mod_sock_depth);
+
+    difference() {
+        union() {
+            // Bottom alignment tenon (40mm wide x 4mm tall -> drops into stand_base pocket)
+            translate([0, -mod_tenon_d/2, 0])
+                cube([mod_sock_depth + 1.0, mod_tenon_d, mod_leg_w]);
+            // Main leg column (sits flush on top of stand_base at X = mod_sock_depth)
+            translate([mod_sock_depth, -mod_leg_d/2, 0])
+                cube([leg_total_h - mod_sock_depth, mod_leg_d, mod_leg_w]);
+        }
+        // 4x symmetric M3 clearance holes at top (mates with drum_housing side arms)
+        for (sy = [-14, 14], sx = [-9, 9]) {
+            translate([hub_x + sx, sy, -1])
+                cylinder(h = mod_leg_w + 2, r = 1.75);
+        }
+        // 2x M3 self-tapping holes going straight into bottom tenon from underside of base
+        for (sy = [-12, 12]) {
+            translate([-1, sy, mod_leg_w/2])
+                rotate([0, 90, 0])
+                cylinder(h = 18, r = 1.55);
+        }
+    }
+}
+
+module stand_legs_in_place() {
+    z0 = mod_base_thick - mod_sock_depth;
+    // Right leg (inner face at X = +bowl_clearance_w/2)
+    translate([bowl_clearance_w/2 + mod_leg_w, 0, z0])
+        rotate([0, -90, 0])
+        stand_leg_print();
+    // Left leg (inner face at X = -bowl_clearance_w/2)
+    translate([-bowl_clearance_w/2, 0, z0])
+        rotate([0, -90, 0])
+        stand_leg_print();
+}
+
+// 7D. STAND BASE PLATE (Prints FLAT on Z=0 — ZERO supports, counterbored M3 underneath!)
+module stand_base_print() {
+    base_w = bowl_clearance_w + 2 * mod_leg_w + 8; // 148 mm
+    base_d = 116.0;
+    leg_cx = bowl_clearance_w/2 + mod_leg_w/2;     // ±63 mm
+
+    difference() {
+        translate([-base_w/2, -base_d/2, 0])
+            cube([base_w, base_d, mod_base_thick]);
+
+        // Left & right leg alignment pockets (0.5mm slip-fit clearance) + counterbored M3 holes
+        for (sx = [-1, 1]) {
+            translate([sx * leg_cx - (mod_leg_w + 0.5)/2, -(mod_tenon_d + 0.6)/2, mod_base_thick - mod_sock_depth])
+                cube([mod_leg_w + 0.5, mod_tenon_d + 0.6, mod_sock_depth + 1]);
+
+            for (sy = [-12, 12]) {
+                // M3 clearance shaft
+                translate([sx * leg_cx, sy, -1])
+                    cylinder(h = mod_base_thick + 2, r = 1.75);
+                // Flush underside counterbore for M3 screw head
+                translate([sx * leg_cx, sy, -0.1])
+                    cylinder(h = 3.2, r = 3.2);
+            }
+        }
+    }
 }

@@ -12,7 +12,11 @@ nut_dispenser/
 │   ├── nut_dispenser.scad               # Parametric OpenSCAD model (all 6 printable PLA parts)
 │   ├── export_stls.sh                   # Batch-export script for OpenSCAD CLI / Docker
 │   ├── stl/                             # Ready-to-slice manifold STL files (verified watertight)
-│   │   ├── housing_and_stand.stl        # 148.0 x 116.0 x 182.2 mm
+│   │   ├── drum_housing.stl             # [EASY PRINT, 0 supports] Center drum chamber (front-down)
+│   │   ├── top_funnel.stl               # [EASY PRINT, 0 supports] Bolt/glue-on asymmetric funnel
+│   │   ├── stand_leg.stl                # [EASY PRINT, 0 supports] Print 2x flat on side
+│   │   ├── stand_base.stl               # [EASY PRINT, 0 supports] Wide base w/ leg sockets
+│   │   ├── housing_and_stand.stl        # (Optional) Legacy one-piece stand + housing
 │   │   ├── pocket_drum.stl              #  56.0 x  50.2 x  59.5 mm
 │   │   ├── gravity_flap.stl             #  23.6 x   8.5 x  41.6 mm
 │   │   ├── faceplate_sg90.stl           #  66.0 x  66.0 x   6.0 mm
