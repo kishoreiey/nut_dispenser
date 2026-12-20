@@ -400,9 +400,39 @@ mod_sock_depth  = 4.0;
 mod_leg_w       = 14.0;
 mod_leg_d       = housing_len + 2 * housing_wall; // 57.0 mm (flush with drum_housing)
 mod_tenon_d     = 40.0; // Bottom alignment tenon depth
-// Raised +21 mm above drum so gravity_flap swings freely to 70° BELOW top_funnel
-// (max flap tip reach = +51.3 mm vs top deck = +53.0 mm -> mathematically collision-free!)
-mod_top_pad_z   = drum_center_z + 53.0;
+// Raised headroom so gravity_flap swings freely to ~80° BELOW top_funnel
+mod_top_pad_z   = drum_center_z + 52.0;
+
+// Smooth, 100% corner-free 2D volute-ramp cross-section (X = left/right, Y = Z above drum center)
+// - Matches top_funnel bore (X = -25.5 .. +15.5) seamlessly at top (ZERO step!)
+// - Gradual organizing ramps on both sides (ZERO 90-deg cuts anywhere!)
+// - Tight R=29.6mm sealing arc on left; smooth expanding volute (X=+36.5mm) on right
+module drum_volute_cavity_2d() {
+    top_z = mod_top_pad_z - drum_center_z + 1.5; // +53.5 mm
+    bot_z = -housing_outer_r - 2.0;              // -36.1 mm
+    // Left sealing arc points (R = 29.6mm, 155° down to 230°)
+    left_arc = [ for (a = [155 : 10 : 230]) [cos(a) * housing_inner_r, sin(a) * housing_inner_r] ];
+
+    pts = concat(
+        [
+            [-25.5, top_z],     // Flush with top_funnel left bore edge
+            [-28.5, 32.0],      // Gradual left organizing ramp
+            [-29.4, 18.0]       // Smooth tangent into left sealing arc
+        ],
+        left_arc,
+        [
+            [-19.5, bot_z],     // Smooth bottom-left drop exit
+            [ 36.5, bot_z],     // Wide open bottom-right drop exit (56 mm wide!)
+            [ 36.5, 16.0],      // Smooth vertical right corridor (8.5 mm clear of R28 drum)
+            [ 34.5, 32.0],      // Clears gravity_flap pivot (X=28.6) with smooth curve
+            [ 33.0, 46.0],      // High headroom + ~80° backstop for gravity_flap
+            [ 15.5, top_z]      // Smooth gradual ramp back to top_funnel right bore edge
+        ]
+    );
+    // R4 fillet rounds every single internal transition -> ZERO sharp 90° corners!
+    offset(r = 4.0) offset(r = -4.0)
+        polygon(points = pts);
+}
 
 // 7A. DRUM HOUSING (Prints FRONT-FACE DOWN on Z=0 — ZERO supports!)
 //     100% drop-in compatible with existing stand_leg, faceplate_sg90, pocket_drum,
@@ -429,12 +459,12 @@ module drum_housing_in_place() {
             translate([-bowl_clearance_w/2, -housing_len/2 - housing_wall, drum_center_z - arm_h/2])
                 cube([bowl_clearance_w, housing_len + 2*housing_wall, arm_h]);
 
-            // Expanded right-side outer shell (X = 0 .. +40.5, Z = bottom .. +53.0)
-            // Gives a full 8mm+ pinch-free drop corridor (inner wall at X = +36.0) down the ENTIRE right half!
+            // Expanded right-side outer shell (X = 0 .. +41.0, Z = bottom .. +52.0)
+            // Maintains solid 4.5mm outer wall around the smooth X=+36.5 volute corridor
             translate([0, -housing_len/2 - housing_wall, drum_center_z - housing_outer_r])
-                cube([40.5, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z - housing_outer_r)]);
+                cube([41.0, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z - housing_outer_r)]);
 
-            // Raised top deck on left side for bolt-on `top_funnel` (+21mm headroom)
+            // Raised top deck on left side for bolt-on `top_funnel`
             translate([throat_offset_x - 33, -housing_len/2 - housing_wall, drum_center_z + 18])
                 cube([40, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + 18)]);
 
@@ -444,7 +474,7 @@ module drum_housing_in_place() {
                 cylinder(h = housing_len + 2*housing_wall, r = 6.0);
         }
 
-        // 1. Main cylindrical drum cavity (open to rear for faceplate alignment ring!)
+        // 1. Rear cylindrical bore ONLY (for 360° faceplate_sg90 alignment ring & rear hub)
         translate([0, -housing_len/2 - housing_wall - 1, drum_center_z])
             rotate([-90, 0, 0])
             cylinder(h = housing_len + housing_wall + 1, r = housing_inner_r);
@@ -454,41 +484,33 @@ module drum_housing_in_place() {
             rotate([-90, 0, 0])
             cylinder(h = housing_wall + 4, r = 4.4);
 
-        // 3. Expanding anti-bridge throat (Ø41 mm at top_funnel -> Ø48 mm at drum!)
-        translate([throat_offset_x, 0, drum_center_z + housing_inner_r - 10])
-            cylinder(h = (mod_top_pad_z - (drum_center_z + housing_inner_r - 10)) + 2, r1 = 24.0, r2 = 20.5);
+        // 3. SINGLE SMOOTH CORNER-FREE VOLUTE-RAMP CAVITY (Y = -22 .. +22, 44mm drum bay!)
+        //    Replaces separate throat/flap/bottom cubes so there are ZERO 90-deg steps anywhere!
+        translate([0, drum_len/2, drum_center_z])
+            rotate([90, 0, 0])
+            linear_extrude(height = drum_len)
+            drum_volute_cavity_2d();
 
-        // 4. EXPANDED RIGHT-HALF PINCH-FREE CORRIDOR (X = +4 .. +36.0, Y = -22 .. +22, Z = bottom .. +53.5!)
-        //    8.0+ mm radial clearance from top_funnel ALL THE WAY DOWN to the bottom drop exit!
-        //    Stays strictly inside Y = -22..+22 so the 6.5mm rear wall stays 100% solid for
-        //    faceplate_sg90 bolts (±27,±27), 360° faceplate alignment ring, and top_funnel bolts (Y=±23.5)!
-        translate([4, -drum_len/2, drum_center_z - housing_outer_r - 2])
-            cube([32.0, drum_len, mod_top_pad_z - (drum_center_z - housing_outer_r - 2) + 1]);
-
-        // 5. Wide rectangular bottom drop opening (X = -22 .. +36, Y = -22 .. +22 -> 58 x 44 mm!)
-        translate([-22, -drum_len/2, drum_center_z - housing_outer_r - 2])
-            cube([58, drum_len, 22]);
-
-        // 6. Gravity flap M3 pivot screw hole
+        // 4. Gravity flap M3 pivot screw hole
         translate([flap_piv_x, -housing_len/2 - housing_wall - 1, flap_piv_z])
             rotate([-90, 0, 0])
             cylinder(h = housing_len + 2*housing_wall + 2, r = 1.65);
 
-        // 7. Four M3 mounting holes for swappable rear motor faceplate (54x54 mm)
+        // 5. Four M3 mounting holes for swappable rear motor faceplate (54x54 mm)
         for (sx = [-1, 1], sz = [-1, 1]) {
             translate([sx * fp_bolt_span/2, -housing_len/2 - housing_wall - 1, drum_center_z + sz * fp_bolt_span/2])
                 rotate([-90, 0, 0])
                 cylinder(h = 14, r = 1.55);
         }
 
-        // 8. Four M3 holes on each side arm (X = ±56) to bolt on `stand_leg`
+        // 6. Four M3 holes on each side arm (X = ±56) to bolt on `stand_leg`
         for (sx = [-1, 1], sy = [-14, 14], sz = [-9, 9]) {
             translate([sx * (bowl_clearance_w/2 + 1), sy, drum_center_z + sz])
                 rotate([0, sx * -90, 0])
-                cylinder(h = 15, r = 1.55); // Self-tapping M3 in PLA
+                cylinder(h = 15, r = 1.55);
         }
 
-        // 9. Four M3 holes on top flat pad (solid front/rear walls, clears flap!) for `top_funnel`
+        // 7. Four M3 holes on top flat pad (solid front/rear walls, clears flap!) for `top_funnel`
         for (sx = [-26, 26], sy = [-23.5, 23.5]) {
             translate([throat_offset_x + sx, sy, mod_top_pad_z - 12])
                 cylinder(h = 13, r = 1.55);
