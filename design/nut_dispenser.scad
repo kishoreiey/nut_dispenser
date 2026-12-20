@@ -406,7 +406,8 @@ mod_top_pad_z   = drum_center_z + 54.0;
 
 // Smooth, 100% corner-free, mathematically tangent 2D volute-ramp cross-section
 // - Left wall: exact tangent into R=29.6mm arc at 180° (ZERO inward step/ledge!)
-// - Right wall: smooth expanding volute (X=+33.5 -> +35.0 -> +36.5mm) all the way to bottom exit
+// - Right side: wide open all the way out to X=+52.5mm (above leg arm Z>+17) & X=+41mm (between bolts)
+//   so even almonds standing vertically upright on the drum clear effortlessly!
 module drum_volute_cavity_2d() {
     top_z = mod_top_pad_z - drum_center_z + 1.5; // +55.5 mm
     bot_z = -housing_outer_r - 2.0;              // -36.1 mm
@@ -421,10 +422,10 @@ module drum_volute_cavity_2d() {
         left_arc,
         [
             [-19.0, bot_z],     // Smooth bottom-left drop exit
-            [ 36.5, bot_z],     // Wide open bottom-right drop exit (55.5 mm wide!)
-            [ 36.5, 16.0],      // Smooth vertical right corridor (8.5 mm clear of R28 drum)
-            [ 35.0, 34.0],      // Clears gravity_flap pivot (X=28.6, R4.0 boss) smoothly
-            [ 33.5, top_z],     // Full +54mm headroom all the way to top deck -> ~85° flap lift!
+            [ 41.0, bot_z],     // Wide open bottom-right drop exit (60 mm wide!)
+            [ 41.0, 17.0],      // Clears R28 drum by 13mm right up to the leg bolt tips (X=+42)!
+            [ 52.5, 22.0],      // Smooth outward flare above leg arm all the way to outer guard wall!
+            [ 52.5, top_z],     // Completely open roof to air out to X=+52.5 (24.5mm past drum!)
             [ 15.5, top_z]      // Flush with top_funnel right bore edge
         ]
     );
@@ -454,18 +455,17 @@ module drum_housing_in_place() {
                     cube([fp_size, housing_wall + 1.5, fp_size]);
             }
 
-            // Left & right leg-mounting arms (span X = -56..+56, Y = -22..+28.5 flush on front print bed;
-            // trimmed 6.5mm off rear excess outside the 66x66 faceplate while keeping 8mm around Y=-14 bolts!)
+            // Left & right leg-mounting arms (span X = -56..+56, Y = -22..+28.5 flush on front print bed)
             translate([-bowl_clearance_w/2, -drum_len/2, drum_center_z - arm_h/2])
                 cube([bowl_clearance_w, drum_len/2 + housing_len/2 + housing_wall, arm_h]);
 
-            // Expanded right-side outer shell (X = 0 .. +41.0, Z = bottom .. +54.0)
-            // Maintains solid 4.5mm outer wall around the smooth X=+36.5 volute corridor
-            translate([0, -housing_len/2 - housing_wall, drum_center_z - housing_outer_r])
-                cube([41.0, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z - housing_outer_r)]);
+            // Thin 3.5mm outer right anti-flyoff guard wall flush with right leg surface (X = +52.5..+56)
+            // Keeps roof completely open to air while preventing any almond from falling onto counter!
+            translate([bowl_clearance_w/2 - 3.5, -drum_len/2, drum_center_z + arm_h/2 - 2])
+                cube([3.5, drum_len/2 + housing_len/2 + housing_wall, mod_top_pad_z - (drum_center_z + arm_h/2 - 2)]);
 
-            // Lightweight upper-left funnel wall (hugs the left slope cleanly instead of a solid brick!)
-            // + 10mm solid top bolt flange (Z = +44..+54) for full M3 top_funnel bolt engagement
+            // Front & rear side-walls bridging top_funnel & gravity_flap pivot cleanly
+            // (spans X = -38..+34 on top deck; hollow inside Y = -22..+22!)
             translate([0, housing_len/2 + housing_wall, drum_center_z])
                 rotate([90, 0, 0])
                 linear_extrude(height = housing_len + 2*housing_wall)
@@ -474,8 +474,8 @@ module drum_housing_in_place() {
                     [-31.0, 44.0],
                     [-38.0, 44.0],
                     [-38.0, mod_top_pad_z - drum_center_z],
-                    [  2.0, mod_top_pad_z - drum_center_z],
-                    [  2.0, 14.0]
+                    [ 34.0, mod_top_pad_z - drum_center_z],
+                    [ 34.0, 14.0]
                 ]);
 
             // Pivot ears for Gravity Anti-Jam Flap (exact same position as before!)
@@ -484,12 +484,9 @@ module drum_housing_in_place() {
                 cylinder(h = housing_len + 2*housing_wall, r = 6.0);
         }
 
-        // 0. Structural weight-relief slots through leg-mounting arms (straight through print Z -> 0 supports!)
-        //    Keeps >=5.5mm solid PLA around all M3 leg bolts (at Z=±9) and 5mm top/bottom I-beam flanges.
+        // 0. Structural weight-relief slot through left leg-mounting arm (straight through print Z -> 0 supports!)
         translate([-51.0, -housing_len/2 - housing_wall - 1, drum_center_z - 3.5])
             cube([14.5, housing_len + 2*housing_wall + 2, 7.0]);
-        translate([ 44.0, -housing_len/2 - housing_wall - 1, drum_center_z - 3.5])
-            cube([ 8.0, housing_len + 2*housing_wall + 2, 7.0]);
 
         // 1. Rear cylindrical bore ONLY (for 360° faceplate_sg90 alignment ring & rear hub)
         translate([0, -housing_len/2 - housing_wall - 1, drum_center_z])
