@@ -429,10 +429,14 @@ module drum_housing_in_place() {
             translate([-bowl_clearance_w/2, -housing_len/2 - housing_wall, drum_center_z - arm_h/2])
                 cube([bowl_clearance_w, housing_len + 2*housing_wall, arm_h]);
 
-            // Raised top deck for bolt-on `top_funnel` (+21mm headroom for unblocked gravity_flap!)
-            // Right edge at X=+38 creates a solid 4.5mm backstop wall at X=+33.5..+38.0
+            // Expanded right-side outer shell (X = 0 .. +40.5, Z = bottom .. +53.0)
+            // Gives a full 8mm+ pinch-free drop corridor (inner wall at X = +36.0) down the ENTIRE right half!
+            translate([0, -housing_len/2 - housing_wall, drum_center_z - housing_outer_r])
+                cube([40.5, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z - housing_outer_r)]);
+
+            // Raised top deck on left side for bolt-on `top_funnel` (+21mm headroom)
             translate([throat_offset_x - 33, -housing_len/2 - housing_wall, drum_center_z + 18])
-                cube([76, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + 18)]);
+                cube([40, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + 18)]);
 
             // Pivot ears for Gravity Anti-Jam Flap (exact same position as before!)
             translate([flap_piv_x, -housing_len/2 - housing_wall, flap_piv_z])
@@ -440,7 +444,7 @@ module drum_housing_in_place() {
                 cylinder(h = housing_len + 2*housing_wall, r = 6.0);
         }
 
-        // 1. Main cylindrical drum cavity (open to rear!)
+        // 1. Main cylindrical drum cavity (open to rear for faceplate alignment ring!)
         translate([0, -housing_len/2 - housing_wall - 1, drum_center_z])
             rotate([-90, 0, 0])
             cylinder(h = housing_len + housing_wall + 1, r = housing_inner_r);
@@ -454,14 +458,16 @@ module drum_housing_in_place() {
         translate([throat_offset_x, 0, drum_center_z + housing_inner_r - 10])
             cylinder(h = (mod_top_pad_z - (drum_center_z + housing_inner_r - 10)) + 2, r1 = 24.0, r2 = 20.5);
 
-        // 4. High-clearance open swing cavity for gravity_flap (Z = +26.6 .. +53.5, X = +4 .. +33.5)
-        //    Clears R4.0 pivot boss (max X=32.6 < 33.5) & stops flap at ~85° so it NEVER flips past 90°!
-        translate([4, -drum_len/2, drum_center_z + housing_inner_r - 3])
-            cube([29.5, drum_len, mod_top_pad_z - (drum_center_z + housing_inner_r - 3) + 1]);
+        // 4. EXPANDED RIGHT-HALF PINCH-FREE CORRIDOR (X = +4 .. +36.0, Y = -22 .. +22, Z = bottom .. +53.5!)
+        //    8.0+ mm radial clearance from top_funnel ALL THE WAY DOWN to the bottom drop exit!
+        //    Stays strictly inside Y = -22..+22 so the 6.5mm rear wall stays 100% solid for
+        //    faceplate_sg90 bolts (±27,±27), 360° faceplate alignment ring, and top_funnel bolts (Y=±23.5)!
+        translate([4, -drum_len/2, drum_center_z - housing_outer_r - 2])
+            cube([32.0, drum_len, mod_top_pad_z - (drum_center_z - housing_outer_r - 2) + 1]);
 
-        // 5. Wide rectangular bottom drop opening (44 x 46 mm — eliminates round-hole corner hangs!)
-        translate([-22, -23, drum_center_z - housing_outer_r - 2])
-            cube([44, 46, 20]);
+        // 5. Wide rectangular bottom drop opening (X = -22 .. +36, Y = -22 .. +22 -> 58 x 44 mm!)
+        translate([-22, -drum_len/2, drum_center_z - housing_outer_r - 2])
+            cube([58, drum_len, 22]);
 
         // 6. Gravity flap M3 pivot screw hole
         translate([flap_piv_x, -housing_len/2 - housing_wall - 1, flap_piv_z])
