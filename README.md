@@ -26,7 +26,11 @@ nut_dispenser/
 │   └── anti_jam_pocket_drum_3d.html     # Interactive 3D cross-section of the anti-jam drum
 ├── firmware/
 │   ├── esp32_nut_dispenser/
-│   │   └── esp32_nut_dispenser.ino      # ESP32 firmware (ESP32Servo, anti-jam wiggle, 90° seal)
+│   │   ├── esp32_nut_dispenser.ino      # ESP32 firmware (SG90 360° + http://nutdispenser.local + NTP schedule)
+│   │   ├── web_ui.h                     # Mobile-friendly Web UI hosted directly on the ESP32
+│   │   ├── wifi_config.example.h        # Copy to wifi_config.h (gitignored) with your Wi-Fi credentials
+│   │   ├── platformio.ini               # PlatformIO build/upload config (esp32dev)
+│   │   └── send_cmd.py                  # Quick Serial test helper (d, f, b, t <ms>, x)
 │   └── arduino_uno_nut_dispenser/
 │       └── arduino_uno_nut_dispenser.ino # Arduino Uno firmware (built-in Servo.h)
 ├── docs/

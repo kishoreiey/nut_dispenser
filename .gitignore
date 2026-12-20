@@ -8,3 +8,9 @@ Thumbs.db
 # OpenSCAD backups
 *.scad.bak
 *.csg
+
+# PlatformIO build artifacts
+.pio/
+
+# Local Wi-Fi credentials (never commit!)
+wifi_config.h
