@@ -565,8 +565,8 @@ module drum_housing_front_print() {
                 drum_housing_in_place();
                 translate([-100, 0, -50]) cube([200, 100, 350]); // Keep Y >= 0
             }
-        // 2x Alignment sockets on top mating seam (Z = 28.5; rotate(-90) maps +Z_rel -> +Y_print)
-        for (pt = [[-31.5, 24.0], [54.0, 34.0]]) {
+        // 4x Alignment sockets (1 in each corner) on top mating seam (Z = 28.5; rotate(-90) maps +Z_rel -> +Y_print)
+        for (pt = [[-31.5, 24.0], [54.0, 34.0], [-45.0, -14.2], [48.0, -14.2]]) {
             translate([pt[0], pt[1], housing_len/2 + housing_wall - 4.5])
                 cylinder(h = 5.0, r = 1.3); // Clean slip-fit for 2.2mm peg
         }
@@ -585,8 +585,8 @@ module drum_housing_rear_print() {
                 drum_housing_in_place();
                 translate([-100, -100, -50]) cube([200, 100, 350]); // Keep Y <= 0
             }
-        // 2x Built-in alignment pegs on top mating seam (rotate(+90) maps +Z_rel -> -Y_print)
-        for (pt = [[-31.5, -24.0], [54.0, -34.0]]) {
+        // 4x Built-in alignment pegs (1 in each corner) on top mating seam (rotate(+90) maps +Z_rel -> -Y_print)
+        for (pt = [[-31.5, -24.0], [54.0, -34.0], [-45.0, 14.2], [48.0, 14.2]]) {
             translate([pt[0], pt[1], housing_len/2 + housing_wall - 0.1])
                 cylinder(h = 4.0, r = 1.1);
         }
