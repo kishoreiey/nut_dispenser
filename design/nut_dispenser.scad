@@ -400,33 +400,32 @@ mod_sock_depth  = 4.0;
 mod_leg_w       = 14.0;
 mod_leg_d       = housing_len + 2 * housing_wall; // 57.0 mm (flush with drum_housing)
 mod_tenon_d     = 40.0; // Bottom alignment tenon depth
-// Raised headroom so gravity_flap swings freely to ~80° BELOW top_funnel
-mod_top_pad_z   = drum_center_z + 52.0;
+// Raised headroom (+54mm above drum center) -> guaranteed >2.7mm clearance above
+// gravity_flap max vertical reach (+51.3mm) so it NEVER kisses top_funnel!
+mod_top_pad_z   = drum_center_z + 54.0;
 
-// Smooth, 100% corner-free 2D volute-ramp cross-section (X = left/right, Y = Z above drum center)
-// - Matches top_funnel bore (X = -25.5 .. +15.5) seamlessly at top (ZERO step!)
-// - Gradual organizing ramps on both sides (ZERO 90-deg cuts anywhere!)
-// - Tight R=29.6mm sealing arc on left; smooth expanding volute (X=+36.5mm) on right
+// Smooth, 100% corner-free, mathematically tangent 2D volute-ramp cross-section
+// - Left wall: exact tangent into R=29.6mm arc at 180° (ZERO inward step/ledge!)
+// - Right wall: smooth expanding volute (X=+33.5 -> +35.0 -> +36.5mm) all the way to bottom exit
 module drum_volute_cavity_2d() {
-    top_z = mod_top_pad_z - drum_center_z + 1.5; // +53.5 mm
+    top_z = mod_top_pad_z - drum_center_z + 1.5; // +55.5 mm
     bot_z = -housing_outer_r - 2.0;              // -36.1 mm
-    // Left sealing arc points (R = 29.6mm, 155° down to 230°)
-    left_arc = [ for (a = [155 : 10 : 230]) [cos(a) * housing_inner_r, sin(a) * housing_inner_r] ];
+    // Left sealing arc starting at EXACT 180° tangent (-29.6, 0.0) down to 230° (-19.0, -22.7)
+    left_arc = [ for (a = [180 : 10 : 230]) [cos(a) * housing_inner_r, sin(a) * housing_inner_r] ];
 
     pts = concat(
         [
             [-25.5, top_z],     // Flush with top_funnel left bore edge
-            [-28.5, 32.0],      // Gradual left organizing ramp
-            [-29.4, 18.0]       // Smooth tangent into left sealing arc
+            [-29.6, 6.0]        // Smooth continuous funnel wall tangent into 180° left arc!
         ],
         left_arc,
         [
-            [-19.5, bot_z],     // Smooth bottom-left drop exit
-            [ 36.5, bot_z],     // Wide open bottom-right drop exit (56 mm wide!)
+            [-19.0, bot_z],     // Smooth bottom-left drop exit
+            [ 36.5, bot_z],     // Wide open bottom-right drop exit (55.5 mm wide!)
             [ 36.5, 16.0],      // Smooth vertical right corridor (8.5 mm clear of R28 drum)
-            [ 34.5, 32.0],      // Clears gravity_flap pivot (X=28.6) with smooth curve
-            [ 33.0, 46.0],      // High headroom + ~80° backstop for gravity_flap
-            [ 15.5, top_z]      // Smooth gradual ramp back to top_funnel right bore edge
+            [ 35.0, 34.0],      // Clears gravity_flap pivot (X=28.6, R4.0 boss) smoothly
+            [ 33.5, top_z],     // Full +54mm headroom all the way to top deck -> ~85° flap lift!
+            [ 15.5, top_z]      // Flush with top_funnel right bore edge
         ]
     );
     // R4 fillet rounds every single internal transition -> ZERO sharp 90° corners!
