@@ -13,7 +13,9 @@ PART = "assembly";
 //   "assembly"          - Full assembled preview (single-piece stand)
 //   "assembly_modular"  - Full assembled preview (4-piece easy-print split!)
 //   "housing_and_stand" - One-piece C-stand + housing (harder to print)
-//   "drum_housing"      - [EASY PRINT] Center drum chamber only (front-down, 0 supports)
+//   "drum_housing"      - [1-PIECE] Center drum chamber
+//   "drum_housing_front"- [RECOMMENDED 2-PIECE] Front half (flat on bed, 0 bridges, 0 supports!)
+//   "drum_housing_rear" - [RECOMMENDED 2-PIECE] Rear half  (flat on bed, 0 bridges, 0 supports!)
 //   "top_funnel"        - [EASY PRINT] Bolt-on asymmetric funnel (flat, 0 supports)
 //   "stand_leg"         - [EASY PRINT] Side leg — print 2x flat on side (0 supports)
 //   "stand_base"        - [EASY PRINT] Wide base plate w/ leg sockets (0 supports)
@@ -81,8 +83,13 @@ if (PART == "assembly") {
 } else if (PART == "housing_and_stand") {
     housing_and_stand();
 } else if (PART == "drum_housing") {
-    // Print front-face down on Z=0 — ZERO supports needed!
     drum_housing_print();
+} else if (PART == "drum_housing_front") {
+    // Print FRONT-FACE DOWN on Z=0 — ZERO bridges, ZERO overhangs, ZERO supports!
+    drum_housing_front_print();
+} else if (PART == "drum_housing_rear") {
+    // Print REAR-FACE DOWN on Z=0 — ZERO bridges, ZERO overhangs, ZERO supports!
+    drum_housing_rear_print();
 } else if (PART == "top_funnel") {
     // Print right-side up on flat flange Z=0 — ZERO supports needed!
     top_funnel_print();
@@ -424,8 +431,8 @@ module drum_volute_cavity_2d() {
             [-19.0, bot_z],     // Smooth bottom-left drop exit
             [ 41.0, bot_z],     // Wide open bottom-right drop exit (60 mm wide!)
             [ 41.0, 17.0],      // Clears R28 drum by 13mm right up to the leg bolt tips (X=+42)!
-            [ 52.5, 22.0],      // Smooth outward flare above leg arm all the way to outer guard wall!
-            [ 52.5, top_z],     // Completely open roof to air out to X=+52.5 (24.5mm past drum!)
+            [ 52.0, 22.0],      // Smooth outward flare above leg arm all the way to 4mm outer guard wall!
+            [ 52.0, top_z],     // Completely open roof to air out to X=+52.0 (24mm past drum!)
             [ 15.5, top_z]      // Flush with top_funnel right bore edge
         ]
     );
@@ -455,17 +462,19 @@ module drum_housing_in_place() {
                     cube([fp_size, housing_wall + 1.5, fp_size]);
             }
 
-            // Left & right leg-mounting arms (span X = -56..+56, Y = -22..+28.5 flush on front print bed)
-            translate([-bowl_clearance_w/2, -drum_len/2, drum_center_z - arm_h/2])
-                cube([bowl_clearance_w, drum_len/2 + housing_len/2 + housing_wall, arm_h]);
+            // Left & right leg-mounting arms (full depth Y = -28.5..+28.5 so BOTH front & rear halves
+            // sit 100% flat on the build plate with zero floating overhangs!)
+            translate([-bowl_clearance_w/2, -housing_len/2 - housing_wall, drum_center_z - arm_h/2])
+                cube([bowl_clearance_w, housing_len + 2*housing_wall, arm_h]);
 
-            // Thin 3.5mm outer right anti-flyoff guard wall flush with right leg surface (X = +52.5..+56)
-            // Keeps roof completely open to air while preventing any almond from falling onto counter!
-            translate([bowl_clearance_w/2 - 3.5, -drum_len/2, drum_center_z + arm_h/2 - 2])
-                cube([3.5, drum_len/2 + housing_len/2 + housing_wall, mod_top_pad_z - (drum_center_z + arm_h/2 - 2)]);
+            // Thin 4.0mm outer right anti-flyoff wall flush with right leg surface (X = +52.0..+56.0)
+            // Full depth Y = -28.5..+28.5 so it ties rigidly into BOTH front & rear perimeter frames!
+            translate([bowl_clearance_w/2 - 4.0, -housing_len/2 - housing_wall, drum_center_z + arm_h/2 - 2])
+                cube([4.0, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + arm_h/2 - 2)]);
 
-            // Front & rear side-walls bridging top_funnel & gravity_flap pivot cleanly
-            // (spans X = -38..+34 on top deck; hollow inside Y = -22..+22!)
+            // RIGID CLOSED OUTER PERIMETER FRAME on front & rear faces (X = -38 .. +56, Z = +14 .. +54):
+            // Ties top_funnel deck directly to the right outer wall & leg arm -> zero flex under 650g jar!
+            // (Inside Y = -22..+22, cutout #3 opens the entire top-right roof to air!)
             translate([0, housing_len/2 + housing_wall, drum_center_z])
                 rotate([90, 0, 0])
                 linear_extrude(height = housing_len + 2*housing_wall)
@@ -474,7 +483,9 @@ module drum_housing_in_place() {
                     [-31.0, 44.0],
                     [-38.0, 44.0],
                     [-38.0, mod_top_pad_z - drum_center_z],
-                    [ 34.0, mod_top_pad_z - drum_center_z],
+                    [ 56.0, mod_top_pad_z - drum_center_z], // Closed rigid top tie-rail to X=+56!
+                    [ 56.0, 46.0],                          // 8mm tall rigid top beam on front/rear perimeter
+                    [ 34.0, 46.0],
                     [ 34.0, 14.0]
                 ]);
 
@@ -484,9 +495,11 @@ module drum_housing_in_place() {
                 cylinder(h = housing_len + 2*housing_wall, r = 6.0);
         }
 
-        // 0. Structural weight-relief slot through left leg-mounting arm (straight through print Z -> 0 supports!)
+        // 0. Structural weight-relief slots through left & right leg arms (0 supports!)
         translate([-51.0, -housing_len/2 - housing_wall - 1, drum_center_z - 3.5])
             cube([14.5, housing_len + 2*housing_wall + 2, 7.0]);
+        translate([ 44.0, -housing_len/2 - housing_wall - 1, drum_center_z - 3.5])
+            cube([ 8.0, housing_len + 2*housing_wall + 2, 7.0]);
 
         // 1. Rear cylindrical bore ONLY (for 360° faceplate_sg90 alignment ring & rear hub)
         translate([0, -housing_len/2 - housing_wall - 1, drum_center_z])
@@ -533,11 +546,51 @@ module drum_housing_in_place() {
 }
 
 module drum_housing_print() {
-    // Flip FRONT-FACE DOWN on Z=0 so front wall prints flat & open drum bore rises straight up!
+    // One-piece orientation (front-face down on Z=0)
     translate([0, 0, housing_len/2 + housing_wall])
         rotate([90, 0, 0])
         translate([0, 0, -drum_center_z])
         drum_housing_in_place();
+}
+
+// 7A-1. FRONT HALF (Y = 0 .. +28.5) — Prints FLAT FRONT-WALL DOWN on Z=0!
+//       100% ZERO bridges, ZERO overhangs, ZERO supports!
+//       Has 2x alignment sockets on the top Y=0 seam (Z = 28.5).
+module drum_housing_front_print() {
+    difference() {
+        translate([0, 0, housing_len/2 + housing_wall])
+            rotate([-90, 0, 0]) // Maps Y=+28.5 -> Z=-28.5 (-> Z=0.0!) and Y=0 -> Z=+28.5!
+            translate([0, 0, -drum_center_z])
+            intersection() {
+                drum_housing_in_place();
+                translate([-100, 0, -50]) cube([200, 100, 350]); // Keep Y >= 0
+            }
+        // 2x Alignment sockets on top mating seam (Z = 28.5; rotate(-90) maps +Z_rel -> +Y_print)
+        for (pt = [[-31.5, 24.0], [54.0, 34.0]]) {
+            translate([pt[0], pt[1], housing_len/2 + housing_wall - 4.5])
+                cylinder(h = 5.0, r = 1.3); // Clean slip-fit for 2.2mm peg
+        }
+    }
+}
+
+// 7A-2. REAR HALF (Y = -28.5 .. 0) — Prints FLAT REAR-WALL DOWN on Z=0!
+//       100% ZERO bridges, ZERO overhangs, ZERO supports!
+//       Has 2x built-in 2.2mm alignment pegs protruding UP from the top Y=0 seam (Z = 28.5..32.5).
+module drum_housing_rear_print() {
+    union() {
+        translate([0, 0, housing_len/2 + housing_wall])
+            rotate([90, 0, 0]) // Maps Y=-28.5 -> Z=-28.5 (-> Z=0.0!) and Y=0 -> Z=+28.5!
+            translate([0, 0, -drum_center_z])
+            intersection() {
+                drum_housing_in_place();
+                translate([-100, -100, -50]) cube([200, 100, 350]); // Keep Y <= 0
+            }
+        // 2x Built-in alignment pegs on top mating seam (rotate(+90) maps +Z_rel -> -Y_print)
+        for (pt = [[-31.5, -24.0], [54.0, -34.0]]) {
+            translate([pt[0], pt[1], housing_len/2 + housing_wall - 0.1])
+                cylinder(h = 4.0, r = 1.1);
+        }
+    }
 }
 
 // 7B. TOP FUNNEL (Prints RIGHT-SIDE UP on Z=0 — 42.8 deg flare, ZERO supports!)
