@@ -454,24 +454,42 @@ module drum_housing_in_place() {
                     cube([fp_size, housing_wall + 1.5, fp_size]);
             }
 
-            // Left & right flat leg-mounting arms (span X = -56..+56, flush with front & rear)
-            translate([-bowl_clearance_w/2, -housing_len/2 - housing_wall, drum_center_z - arm_h/2])
-                cube([bowl_clearance_w, housing_len + 2*housing_wall, arm_h]);
+            // Left & right leg-mounting arms (span X = -56..+56, Y = -22..+28.5 flush on front print bed;
+            // trimmed 6.5mm off rear excess outside the 66x66 faceplate while keeping 8mm around Y=-14 bolts!)
+            translate([-bowl_clearance_w/2, -drum_len/2, drum_center_z - arm_h/2])
+                cube([bowl_clearance_w, drum_len/2 + housing_len/2 + housing_wall, arm_h]);
 
-            // Expanded right-side outer shell (X = 0 .. +41.0, Z = bottom .. +52.0)
+            // Expanded right-side outer shell (X = 0 .. +41.0, Z = bottom .. +54.0)
             // Maintains solid 4.5mm outer wall around the smooth X=+36.5 volute corridor
             translate([0, -housing_len/2 - housing_wall, drum_center_z - housing_outer_r])
                 cube([41.0, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z - housing_outer_r)]);
 
-            // Raised top deck on left side for bolt-on `top_funnel`
-            translate([throat_offset_x - 33, -housing_len/2 - housing_wall, drum_center_z + 18])
-                cube([40, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + 18)]);
+            // Lightweight upper-left funnel wall (hugs the left slope cleanly instead of a solid brick!)
+            // + 10mm solid top bolt flange (Z = +44..+54) for full M3 top_funnel bolt engagement
+            translate([0, housing_len/2 + housing_wall, drum_center_z])
+                rotate([90, 0, 0])
+                linear_extrude(height = housing_len + 2*housing_wall)
+                polygon(points = [
+                    [-34.1, 14.0],
+                    [-31.0, 44.0],
+                    [-38.0, 44.0],
+                    [-38.0, mod_top_pad_z - drum_center_z],
+                    [  2.0, mod_top_pad_z - drum_center_z],
+                    [  2.0, 14.0]
+                ]);
 
             // Pivot ears for Gravity Anti-Jam Flap (exact same position as before!)
             translate([flap_piv_x, -housing_len/2 - housing_wall, flap_piv_z])
                 rotate([-90, 0, 0])
                 cylinder(h = housing_len + 2*housing_wall, r = 6.0);
         }
+
+        // 0. Structural weight-relief slots through leg-mounting arms (straight through print Z -> 0 supports!)
+        //    Keeps >=5.5mm solid PLA around all M3 leg bolts (at Z=±9) and 5mm top/bottom I-beam flanges.
+        translate([-51.0, -housing_len/2 - housing_wall - 1, drum_center_z - 3.5])
+            cube([14.5, housing_len + 2*housing_wall + 2, 7.0]);
+        translate([ 44.0, -housing_len/2 - housing_wall - 1, drum_center_z - 3.5])
+            cube([ 8.0, housing_len + 2*housing_wall + 2, 7.0]);
 
         // 1. Rear cylindrical bore ONLY (for 360° faceplate_sg90 alignment ring & rear hub)
         translate([0, -housing_len/2 - housing_wall - 1, drum_center_z])
