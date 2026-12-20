@@ -31,9 +31,9 @@ constexpr int BUTTON_PIN = 19;
 
 // --- SG90 360° TUNING (Saved in NVS Preferences) ---
 int stopUs       = 1500;  // Deadband stop pulse (us)
-int fwdUs        = 1720;  // Controlled forward speed
-int revUs        = 1280;  // Controlled reverse speed
-int spin360Ms    = 1150;  // 1 full 360° turn duration (tune via Web UI or Serial!)
+int fwdUs        = 1800;  // Smooth continuous forward speed (stronger torque)
+int revUs        = 1200;  // Smooth continuous reverse speed
+int spin360Ms    = 1500;  // 1 full uninterrupted 360° turn (tune live on Web UI!)
 
 // --- DAILY SCHEDULE (Saved in NVS Preferences) ---
 bool schedEnabled   = false;
@@ -76,28 +76,25 @@ String getTimeString() {
 
 void dispenseBatch(int count = 1, const char* source = "Manual") {
   count = constrain(count, 1, 5);
-  Serial.printf("[DISPENSE] %s: %dx batch (spin360Ms=%d ms)\n", source, count, spin360Ms);
+  Serial.printf("[DISPENSE] %s: %dx continuous 360° turn (spin360Ms=%d ms)\n", source, count, spin360Ms);
 
-  for (int c = 0; c < count; c++) {
-    int halfMs = spin360Ms / 2;
-    // 1. First half-turn (top scoop -> bottom dump, past gravity flap)
-    spinFor(fwdUs, halfMs);
-    delay(150);
-
-    // 2. Quick anti-jam shake-out wiggle at bottom
-    spinFor(revUs, 90);
-    delay(50);
-    spinFor(fwdUs, 90);
-    delay(150);
-
-    // 3. Second half-turn back to sealed park position
-    spinFor(fwdUs, spin360Ms - halfMs);
-    if (c + 1 < count) delay(250);
-  }
+  // Single smooth, uninterrupted full rotation(s) — no mid-turn stop/restart!
+  spinFor(fwdUs, spin360Ms * count);
   stopServo();
 
   lastDispText = String(source) + " (" + String(count) + "x) at " + getTimeString();
   Serial.println("[DISPENSE] Done! Servo stopped & detached.");
+}
+
+void unjamWiggle() {
+  Serial.println("[UNJAM] Running quick reverse-forward shake...");
+  for (int i = 0; i < 2; i++) {
+    spinFor(revUs, 160);
+    delay(60);
+    spinFor(fwdUs, 160);
+    delay(60);
+  }
+  stopServo();
 }
 
 // ============================================================================
@@ -105,7 +102,7 @@ void dispenseBatch(int count = 1, const char* source = "Manual") {
 // ============================================================================
 void loadSettings() {
   prefs.begin("nutdisp", true);
-  spin360Ms    = prefs.getInt("spinMs", 1150);
+  spin360Ms    = prefs.getInt("spinMs", 1500);
   schedEnabled = prefs.getBool("schedEn", false);
   schedHour    = prefs.getInt("schedH", 21);
   schedMin     = prefs.getInt("schedM", 0);
@@ -153,6 +150,9 @@ void setupWebServer() {
       spinFor(revUs, 120);
       stopServo();
       server.send(200, "text/plain", "Nudged backward 120 ms");
+    } else if (dir == "u") {
+      server.send(200, "text/plain", "Unjam wiggle complete!");
+      unjamWiggle();
     } else {
       spinFor(fwdUs, 120);
       stopServo();

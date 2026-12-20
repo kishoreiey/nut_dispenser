@@ -51,6 +51,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     </div>
     <div class="row" style="margin-top:10px">
       <button class="sm" onclick="act('/api/nudge?dir=b','Nudging backward...')">&larr; Nudge Back</button>
+      <button class="sm" onclick="act('/api/nudge?dir=u','Running unjam wiggle...')">Unjam Shake</button>
       <button class="sm" onclick="act('/api/nudge?dir=f','Nudging forward...')">Nudge Fwd &rarr;</button>
     </div>
     <div id="msg"></div>
@@ -66,7 +67,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     <input id="schedTime" type="time" value="21:00">
 
     <label for="spinMs" style="margin-top:12px">360&deg; Spin Duration (ms) &mdash; Tune 1 Full Turn</label>
-    <input id="spinMs" type="number" min="200" max="5000" step="25" value="1150">
+    <input id="spinMs" type="number" min="200" max="5000" step="25" value="1500">
 
     <button class="pri" style="width:100%;margin-top:12px" onclick="saveCfg()">Save Settings</button>
   </div>
