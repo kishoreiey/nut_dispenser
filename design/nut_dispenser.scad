@@ -400,9 +400,13 @@ mod_sock_depth  = 4.0;
 mod_leg_w       = 14.0;
 mod_leg_d       = housing_len + 2 * housing_wall; // 57.0 mm (flush with drum_housing)
 mod_tenon_d     = 40.0; // Bottom alignment tenon depth
-mod_top_pad_z   = drum_center_z + housing_outer_r - 2.0; // Flat deck for top_funnel
+// Raised +21 mm above drum so gravity_flap swings freely to 70° BELOW top_funnel
+// (max flap tip reach = +51.3 mm vs top deck = +53.0 mm -> mathematically collision-free!)
+mod_top_pad_z   = drum_center_z + 53.0;
 
 // 7A. DRUM HOUSING (Prints FRONT-FACE DOWN on Z=0 — ZERO supports!)
+//     100% drop-in compatible with existing stand_leg, faceplate_sg90, pocket_drum,
+//     gravity_flap, top_funnel, and red_cap_ring!
 module drum_housing_in_place() {
     arm_h = 34.0;
     difference() {
@@ -425,11 +429,12 @@ module drum_housing_in_place() {
             translate([-bowl_clearance_w/2, -housing_len/2 - housing_wall, drum_center_z - arm_h/2])
                 cube([bowl_clearance_w, housing_len + 2*housing_wall, arm_h]);
 
-            // Flat top mounting deck for bolt-on/glue-on `top_funnel` (flush with front & rear)
+            // Raised top deck for bolt-on `top_funnel` (+21mm headroom for unblocked gravity_flap!)
+            // Right edge at X=+38 creates a solid 4.5mm backstop wall at X=+33.5..+38.0
             translate([throat_offset_x - 33, -housing_len/2 - housing_wall, drum_center_z + 18])
-                cube([66, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + 18)]);
+                cube([76, housing_len + 2*housing_wall, mod_top_pad_z - (drum_center_z + 18)]);
 
-            // Pivot ears for Gravity Anti-Jam Flap (exact same position as one-piece housing!)
+            // Pivot ears for Gravity Anti-Jam Flap (exact same position as before!)
             translate([flap_piv_x, -housing_len/2 - housing_wall, flap_piv_z])
                 rotate([-90, 0, 0])
                 cylinder(h = housing_len + 2*housing_wall, r = 6.0);
@@ -445,17 +450,18 @@ module drum_housing_in_place() {
             rotate([-90, 0, 0])
             cylinder(h = housing_wall + 4, r = 4.4);
 
-        // 3. Asymmetric top almond throat opening through top pad
-        translate([throat_offset_x, 0, drum_center_z + housing_inner_r - 12])
-            cylinder(h = 30, r1 = 20.5, r2 = 20.5);
+        // 3. Expanding anti-bridge throat (Ø41 mm at top_funnel -> Ø48 mm at drum!)
+        translate([throat_offset_x, 0, drum_center_z + housing_inner_r - 10])
+            cylinder(h = (mod_top_pad_z - (drum_center_z + housing_inner_r - 10)) + 2, r1 = 24.0, r2 = 20.5);
 
-        // 4. Relief pocket on upper-right closing edge so gravity flap swings UP freely
-        translate([5, -drum_len/2, drum_center_z + housing_inner_r - 3])
-            cube([housing_inner_r + 6, drum_len, 24]);
+        // 4. High-clearance open swing cavity for gravity_flap (Z = +26.6 .. +53.5, X = +4 .. +33.5)
+        //    Clears R4.0 pivot boss (max X=32.6 < 33.5) & stops flap at ~85° so it NEVER flips past 90°!
+        translate([4, -drum_len/2, drum_center_z + housing_inner_r - 3])
+            cube([29.5, drum_len, mod_top_pad_z - (drum_center_z + housing_inner_r - 3) + 1]);
 
-        // 5. Flush bottom drop opening (no overhanging chute!)
-        translate([0, 0, drum_center_z - housing_outer_r - 2])
-            cylinder(h = 18, r = 20.5);
+        // 5. Wide rectangular bottom drop opening (44 x 46 mm — eliminates round-hole corner hangs!)
+        translate([-22, -23, drum_center_z - housing_outer_r - 2])
+            cube([44, 46, 20]);
 
         // 6. Gravity flap M3 pivot screw hole
         translate([flap_piv_x, -housing_len/2 - housing_wall - 1, flap_piv_z])
