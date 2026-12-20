@@ -51,19 +51,25 @@ bool wifiConnected = false;
 // SERVO CONTROL (SG90 360° Continuous Rotation)
 // ============================================================================
 void stopServo() {
-  drumServo.writeMicroseconds(stopUs);
-  delay(40);
-  drumServo.detach();
+  if (drumServo.attached()) {
+    drumServo.writeMicroseconds(stopUs); // Send clean 1500 us neutral stop pulse
+    delay(300);                          // Hold 15+ PWM frames so digital SG90 latches STOP
+    drumServo.detach();
+  }
+  // Clamp signal pin solidly LOW (0V) so floating noise can never trigger a spin!
+  pinMode(SERVO_PIN, OUTPUT);
+  digitalWrite(SERVO_PIN, LOW);
 }
 
 void spinFor(int pulseUs, int durationMs) {
   if (!drumServo.attached()) {
     drumServo.attach(SERVO_PIN, 500, 2500);
-    delay(30);
+    delay(40);
   }
   drumServo.writeMicroseconds(pulseUs);
   delay(durationMs);
   drumServo.writeMicroseconds(stopUs);
+  delay(100);
 }
 
 String getTimeString() {
